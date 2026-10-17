@@ -1,0 +1,109 @@
+"""Prompt Fusion với Vistral-7B-Chat (Mục 3.3.2–3.3.5, 3.4).
+
+CHẠY TRÊN COLAB. Trên máy cá nhân dùng MockLLM (trả JSON hợp lệ) để thử parse/SRT.
+
+Input : segments.json, asr.json, visual.json, FusionVariant
+Output: fusion.<variant>.json = {"segments": [FusionSegmentOutput], "video": FusionVideoOutput}
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import yaml
+
+PROMPT_DIR = Path(__file__).parent / "prompts"
+
+
+def load_template(name: str) -> dict:
+    """name ∈ {speech, non_speech, video}. Mỗi file có: system, instruction, output_format, few_shot."""
+    return yaml.safe_load((PROMPT_DIR / f"{name}.yaml").read_text(encoding="utf-8"))
+
+
+def build_messages(template: dict, context: dict, topic: str | None = None) -> list[dict]:
+    """Ghép 4 khối (vai trò, chỉ thị, ngữ cảnh, định dạng) + few-shot cùng chủ đề thành chat messages."""
+    shots = template.get("few_shot", {})
+    examples = shots.get(topic) or shots.get("default", [])
+    messages = [{"role": "system", "content": template["system"].strip()}]
+    for ex in examples:
+        messages.append({"role": "user", "content": _render_user(template, ex["input"])})
+        messages.append({"role": "assistant", "content": json.dumps(ex["output"], ensure_ascii=False)})
+    messages.append({"role": "user", "content": _render_user(template, context)})
+    return messages
+
+
+def _render_user(template: dict, context: dict) -> str:
+    blocks = [template["instruction"].strip()]
+    for key, value in context.items():
+        if value:
+            blocks.append(f"[{key.upper()}]\n{value}")
+    blocks.append(template["output_format"].strip())
+    return "\n\n".join(blocks)
+
+
+class VistralFusion:
+    """Vistral-7B-Chat NF4 4-bit (~4.5GB VRAM), chạy trên Kaggle/Colab T4."""
+
+    def __init__(self, model_name: str = "Viet-Mistral/Vistral-7B-Chat", load_in_4bit: bool = True,
+                 max_new_tokens: int = 256, temperature: float = 0.2, repetition_penalty: float = 1.05):
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+
+        quant = None
+        if load_in_4bit:
+            quant = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
+                                       bnb_4bit_compute_dtype=torch.float16,
+                                       bnb_4bit_use_double_quant=True)
+        self.tokenizer = AutoTokenizer.from_pretrained(model_name)
+        self.model = AutoModelForCausalLM.from_pretrained(
+            model_name, torch_dtype=torch.float16, device_map="auto", quantization_config=quant,
+        ).eval()
+        self.max_new_tokens = max_new_tokens
+        self.temperature = temperature
+        self.repetition_penalty = repetition_penalty
+
+    def generate(self, messages: list[dict]) -> str:
+        import torch
+
+        ids = self.tokenizer.apply_chat_template(messages, add_generation_prompt=True,
+                                                 return_tensors="pt").to(self.model.device)
+        sample = self.temperature > 0
+        with torch.no_grad():
+            out = self.model.generate(
+                ids,
+                max_new_tokens=self.max_new_tokens,
+                do_sample=sample,
+                temperature=self.temperature if sample else None,
+                top_p=0.95 if sample else None,
+                repetition_penalty=self.repetition_penalty,
+                pad_token_id=self.tokenizer.eos_token_id,
+            )
+        return self.tokenizer.decode(out[0, ids.shape[1]:], skip_special_tokens=True).strip()
+
+    def unload(self) -> None:
+        import gc
+
+        import torch
+
+        del self.model
+        gc.collect()
+        torch.cuda.empty_cache()
+
+
+class MockLLM:
+    """Thay thế Vistral khi chạy trên máy cá nhân; trả JSON đúng định dạng."""
+
+    def generate(self, messages: list[dict]) -> str:
+        last = messages[-1]["content"]
+        if "caption" in last and "hashtags" in last:
+            return json.dumps({"caption": "[MOCK] caption", "hashtags": ["#mock", "#test"]},
+                              ensure_ascii=False)
+        # Lặp lại khối ngữ cảnh đầu tiên để kiểm tra đúng nội dung đã vào prompt
+        first_block = next((b for b in last.split("\n\n") if b.startswith("[")), "")
+        text = first_block.split("\n", 1)[-1][:80] if first_block else "phụ đề"
+        return json.dumps({"subtitle_segment": f"[MOCK] {text}", "corrections": [], "needed": True},
+                          ensure_ascii=False)
+
+    def unload(self) -> None:
+        pass

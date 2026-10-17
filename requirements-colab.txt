@@ -1,0 +1,20 @@
+# Thêm trên KAGGLE / COLAB (torch có sẵn). Chạy SAU requirements.txt.
+# Phiên bản lấy từ notebook test-internvideo2-chat-4-bit đã chạy được trên Kaggle T4
+# (InternVideo2_Chat_8B_InternLM2_5, NF4 4-bit).
+#
+# BẮT BUỘC đúng transformers==4.39.1 và peft==0.5.0. Sau khi cài, ép lại:
+#   pip install --force-reinstall --no-deps transformers==4.39.1 peft==0.5.0
+# rồi RESTART kernel trước khi import.
+#
+# Lưu ý: sentence-transformers 3.x cần transformers mới hơn → trên Kaggle/Colab KHÔNG chạy
+# cổng BGE-M3; chạy cổng độ tương đồng trên máy cá nhân (đọc visual.json từ cache).
+transformers==4.39.1
+peft==0.5.0
+accelerate>=0.28.0
+bitsandbytes>=0.43.0
+sentencepiece==0.1.99
+decord
+timm
+easydict
+einops
+huggingface_hub>=0.23.0

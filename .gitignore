@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Dữ liệu — KHÔNG commit video (bản quyền, quyền riêng tư; Mục 1.5.2)
+data/raw_videos/
+data/blurred_videos/
+data/audio/
+data/frames/
+data/cache/
+data/outputs/
+data/annotations/
+data/results/
+*.mp4
+*.wav
+
+# Mô hình
+models/*.onnx
+models/*.bin
+models/*.safetensors
+
+# Bí mật
+.env
+*.key
+
+# IDE
+.vscode/
+.idea/

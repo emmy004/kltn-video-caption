@@ -1,0 +1,71 @@
+# Cấu hình mặc định. Trên Colab đặt biến môi trường KLTN_DATA_ROOT trỏ tới thư mục trên Drive.
+paths:
+  data_root: data
+  metadata: data/metadata.csv
+  splits_dir: data/splits
+  raw_videos: raw_videos
+  blurred_videos: blurred_videos
+  audio: audio
+  frames: frames
+  cache: cache          # cache/<video_id>/{segments,asr,visual,fusion.<variant>}.json
+  outputs: outputs      # outputs/<variant>/<video_id>.{srt,json}
+  annotations: annotations  # dữ liệu tham chiếu, định dạng ở docs/ANNOTATION.md
+  results: results      # results/<split>/{report.md, tables/, per_video.csv}
+
+seed: 42
+split:
+  dev_size: 40
+
+blur:
+  model_path: models/face_detection_yunet_2023mar.onnx
+  score_threshold: 0.6
+
+segmentation:
+  vad_threshold: 0.5
+  min_speech_ms: 250
+  min_silence_ms: 300
+  shot_detector: adaptive
+  shot_threshold: 3.0
+  min_scene_len_sec: 0.6
+  merge_tol: 0.4         # giây: hai điểm cắt gần hơn mức này thì gộp
+  min_segment: 0.8       # giây: đoạn ngắn hơn gộp vào đoạn kề cùng loại
+  speech_ratio: 0.5      # tỉ lệ phủ giọng nói để gán nhãn "speech"
+  no_speech_prob_max: 0.6
+
+frames:
+  min_frames: 2
+  max_frames: 8
+  sec_per_frame: 1.5
+
+asr:
+  model: large-v3
+  # Máy cá nhân (GTX 1660 Ti): int8_float16 | Colab: float16 | không có GPU: device=cpu, int8
+  device: cuda
+  compute_type: int8_float16
+  language: vi
+  beam_size: 5
+
+visual:
+  backend: internvideo   # internvideo | mock
+  model: OpenGVLab/InternVideo2_Chat_8B_InternLM2_5
+  load_in_4bit: true
+  lang: en               # thử nghiệm trước của nhóm: yêu cầu tiếng Việt làm mô hình thoái hóa
+  max_new_tokens: 96     # đầu ra dài dễ lan man, dính chữ
+  repetition_penalty: 1.3
+
+fusion:
+  backend: vistral       # vistral | mock
+  model: Viet-Mistral/Vistral-7B-Chat
+  load_in_4bit: true
+  max_new_tokens: 256
+  temperature: 0.2
+  max_retries: 2
+
+gate:
+  embedding_model: BAAI/bge-m3
+  d_min: 1.5             # chọn trên tập dev
+  theta: 0.6             # chọn trên tập dev
+
+eval:
+  bertscore_model: xlm-roberta-large
+  bertscore_layers: 17

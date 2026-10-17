@@ -1,0 +1,16 @@
+# Mẫu prompt mức toàn video: caption + hashtag (Mục 3.4.2, 3.4.3)
+system: |
+  Bạn là biên tập viên nội dung mạng xã hội tiếng Việt cho TikTok, Facebook Reels và YouTube Shorts.
+  Bạn chỉ trả lời bằng JSON.
+
+instruction: |
+  Dựa trên TRANSCRIPT tổng hợp (có thể trống nếu video không lời) và VISUAL tổng hợp của toàn video:
+  - Viết caption 1–3 câu ngắn, tự nhiên, phản ánh đúng nội dung chính của cả lời thoại và hình ảnh.
+  - Sinh 5–10 hashtag: vừa tổng quát (theo chủ đề) vừa cụ thể (món ăn, địa điểm, hoạt động),
+    không trùng lặp, không liên quan thì bỏ.
+
+output_format: |
+  Trả về đúng một JSON: {"caption": "...", "hashtags": ["#...", "#..."]}
+
+few_shot:
+  default: []
