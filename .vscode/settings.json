@@ -1,0 +1,21 @@
+{
+  // Môi trường Python của dự án (xem docs/SETUP_WINDOWS.md)
+  "python.defaultInterpreterPath": "${userHome}\\.venvs\\kltn-video-caption\\Scripts\\python.exe",
+  "python.terminal.activateEnvironment": true,
+
+  // Tab Testing chạy pytest
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+  "python.testing.pytestArgs": ["tests"],
+
+  // In tiếng Việt đúng trong terminal
+  "terminal.integrated.env.windows": {
+    "PYTHONIOENCODING": "utf-8"
+  },
+
+  "files.encoding": "utf8",
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.pytest_cache": true
+  }
+}

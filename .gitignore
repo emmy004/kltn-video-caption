@@ -25,6 +25,8 @@ models/*.safetensors
 .env
 *.key
 
-# IDE
-.vscode/
+# IDE (giữ cấu hình VS Code dùng chung của dự án)
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
 .idea/

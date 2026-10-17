@@ -30,7 +30,7 @@ và tránh thư mục bị ảo hóa của ứng dụng):
 python -m venv $env:USERPROFILE\.venvs\kltn-video-caption
 & $env:USERPROFILE\.venvs\kltn-video-caption\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-cd <thư mục repo>
+cd D:\kltn-video-caption
 ```
 
 Nếu PowerShell chặn script kích hoạt, gọi trực tiếp
