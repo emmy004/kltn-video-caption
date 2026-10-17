@@ -29,6 +29,7 @@ segmentation:
   min_scene_len_sec: 0.6
   merge_tol: 0.4         # giây: hai điểm cắt gần hơn mức này thì gộp
   min_segment: 0.8       # giây: đoạn ngắn hơn gộp vào đoạn kề cùng loại
+  max_nonspeech: 8.0     # giây: đoạn không lời dài hơn được chia đều (cảnh quay liền dài)
   speech_ratio: 0.5      # tỉ lệ phủ giọng nói để gán nhãn "speech"
   no_speech_prob_max: 0.6
 
@@ -51,6 +52,7 @@ visual:
   load_in_4bit: true
   lang: en               # thử nghiệm trước của nhóm: yêu cầu tiếng Việt làm mô hình thoái hóa
   max_new_tokens: 96     # đầu ra dài dễ lan man, dính chữ
+  num_frames: 8          # số khung CỐ ĐỊNH mỗi đoạn đưa vào InternVideo2 (như ví dụ model card)
   repetition_penalty: 1.3
 
 fusion:

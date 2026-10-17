@@ -17,6 +17,7 @@ Thuật toán:
      thì gộp vào đoạn kề dài hơn; nếu một trong hai là speech thì đoạn kết quả là speech
      (không để mất lời thoại ngắn khỏi phụ đề).
      Sau đó gộp các đoạn kề nhau cùng loại mà không cách nhau bởi ranh giới chuyển cảnh.
+     Cuối cùng chia đều đoạn non_speech dài hơn max_nonspeech (cảnh quay liền dài).
   5. Đoạn non_speech nằm giữa hai đoạn speech → is_gap = True (dùng cho bộ quyết định 3.3.4).
 
 Độ phức tạp: O((m + k) log(m + k)) với m = số khoảng giọng nói, k = số chuyển cảnh
@@ -121,11 +122,31 @@ def mark_gaps(segments: list[Segment]) -> list[Segment]:
     return segments
 
 
+def split_long_nonspeech(segments: list[Segment], max_len: float | None) -> list[Segment]:
+    """Bước 4c: đoạn không lời dài hơn max_len (cảnh quay liền, không chuyển cảnh) được chia đều,
+    để phụ đề mô tả cảnh không phủ cả chục giây bằng một câu. Đoạn có lời giữ nguyên
+    (câu dài đã được ngắt khi xuất SRT)."""
+    if not max_len:
+        return segments
+    out = []
+    for s in segments:
+        n = int(s.duration // max_len) + (s.duration % max_len > EPS)
+        if s.type != "non_speech" or n <= 1:
+            out.append(s)
+            continue
+        step = s.duration / n
+        out += [Segment(0, s.start + k * step, s.end if k == n - 1 else s.start + (k + 1) * step, s.type)
+                for k in range(n)]
+    return out
+
+
 def build_timeline(speech: list[tuple[float, float]], shots: list[float], duration: float,
-                   merge_tol: float, min_segment: float, speech_ratio: float) -> list[Segment]:
+                   merge_tol: float, min_segment: float, speech_ratio: float,
+                   max_nonspeech: float | None = None) -> list[Segment]:
     cuts = collect_cut_points(speech, shots, duration, merge_tol)
     segments = label_segments(cuts, speech, speech_ratio)
     segments = merge_short(segments, min_segment, shots, merge_tol)
+    segments = split_long_nonspeech(segments, max_nonspeech)
     for i, seg in enumerate(segments):
         seg.idx = i
     return mark_gaps(segments)

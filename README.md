@@ -39,7 +39,9 @@ tests/                   pytest
 
 ## Cài đặt
 
-Máy cá nhân: xem [docs/SETUP_WINDOWS.md](docs/SETUP_WINDOWS.md). Colab: mở `notebooks/run_colab.ipynb`.
+Máy cá nhân: xem [docs/SETUP_WINDOWS.md](docs/SETUP_WINDOWS.md).
+Kaggle (chạy InternVideo2 + Vistral): xem [docs/KAGGLE.md](docs/KAGGLE.md) và `notebooks/kaggle_run.ipynb`.
+Chạy thử nhanh trên vài video bất kỳ: `python -m src.tools.quickstart --help`.
 
 ## Chạy
 

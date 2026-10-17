@@ -101,7 +101,8 @@ def stage_segment(cfg: dict, args) -> None:
         video = str(Path(p["blurred_videos"]) / f"{vid}.mp4")
         shots = shot_boundaries(video, s["shot_detector"], s["shot_threshold"], s["min_scene_len_sec"])
         duration = _duration(video)
-        segs = build_timeline(speech, shots, duration, s["merge_tol"], s["min_segment"], s["speech_ratio"])
+        segs = build_timeline(speech, shots, duration, s["merge_tol"], s["min_segment"], s["speech_ratio"],
+                              s.get("max_nonspeech"))
         io.save_json(io.cache_path(p["cache"], vid, "segments"),
                      {"duration": duration, "segments": [to_dict(x) for x in segs]})
         log.info("segment %s: %d đoạn", vid, len(segs))
@@ -161,7 +162,8 @@ def stage_visual(cfg: dict, args) -> None:
             video = str(Path(p["blurred_videos"]) / f"{vid}.mp4")
             results = []
             for seg in _load_segments(cfg, vid):
-                n = num_frames_for(seg, f["min_frames"], f["max_frames"], f["sec_per_frame"])
+                # InternVideo2 nhận số khung cố định; config cũ không có num_frames thì lấy theo độ dài đoạn
+                n = v.get("num_frames") or num_frames_for(seg, f["min_frames"], f["max_frames"], f["sec_per_frame"])
                 results.append(to_dict(model.describe(video, seg, sample_times(seg, n))))
             io.save_json(io.cache_path(p["cache"], vid, "visual"),
                          {"results": results, "elapsed_sec": time.time() - t0})

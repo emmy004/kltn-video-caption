@@ -68,6 +68,24 @@ def test_video_without_speech():
     assert not any(s.is_gap for s in segs)
 
 
+def test_long_nonspeech_split_evenly():
+    segs = build_timeline([], [], 20.0, **PARAMS, max_nonspeech=8.0)
+    check_cover(segs, 20.0)
+    assert len(segs) == 3 and all(s.type == "non_speech" for s in segs)
+    assert all(abs(s.duration - 20 / 3) < 1e-6 for s in segs)
+
+
+def test_long_speech_not_split():
+    segs = build_timeline([(0.0, 20.0)], [], 20.0, **PARAMS, max_nonspeech=8.0)
+    assert len(segs) == 1 and segs[0].type == "speech"
+
+
+def test_split_gap_stays_gap():
+    segs = build_timeline([(0.0, 3.0), (20.0, 23.0)], [], 23.0, **PARAMS, max_nonspeech=8.0)
+    gaps = [s for s in segs if s.is_gap]
+    assert len(gaps) == 3  # 17s lặng → 3 đoạn, đều nằm giữa hai đoạn lời
+
+
 def test_refine_with_whisper_drops_music():
     speech = [(0.0, 3.0), (5.0, 8.0)]
     whisper = [{"start": 0.0, "end": 3.0, "no_speech_prob": 0.1},

@@ -94,9 +94,11 @@ class InternVideoDescriber:
         import torch
 
         try:
-            return self.model.chat(self.tokenizer, "", QUESTION[self.lang], instruction=INSTRUCTION,
-                                   media_type="video", media_tensor=tensor, chat_history=[],
-                                   return_history=False, generation_config=dict(self.generation_config))
+            # Gọi đúng như notebook đã chạy được: return_history=True trả về (câu trả lời, lịch sử)
+            out = self.model.chat(self.tokenizer, "", QUESTION[self.lang], instruction=INSTRUCTION,
+                                  media_type="video", media_tensor=tensor, chat_history=[],
+                                  return_history=True, generation_config=dict(self.generation_config))
+            return out[0] if isinstance(out, tuple) else out
         except torch.cuda.OutOfMemoryError:
             gc.collect()
             torch.cuda.empty_cache()
