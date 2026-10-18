@@ -10,7 +10,7 @@ import pandas as pd
 
 REQUIRED_COLUMNS = [
     "video_id", "source_url", "platform", "topic", "has_speech",
-    "duration_sec", "width", "height", "collected_by", "collected_date",
+    "duration_sec", "width", "height",
 ]
 TOPICS = {"am_thuc", "du_lich", "vlog", "giao_duc"}
 PLATFORMS = {"tiktok", "facebook_reels", "youtube_shorts"}

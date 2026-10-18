@@ -68,7 +68,6 @@ def prepare(videos_dir: str, data_root: str, meta_csv: str | None = None, limit:
             "video_id": vid, "source_url": m.get("source_url", src.name), "platform": m.get("platform", "youtube_shorts"),
             "topic": m.get("topic") or "vlog", "has_speech": int(m.get("has_speech") or 1),
             "duration_sec": round(info["duration_sec"], 2), "width": info["width"], "height": info["height"],
-            "collected_by": m.get("collected_by", "quickstart"), "collected_date": m.get("collected_date", ""),
         })
         print(f"{src.name} -> {vid}.mp4 ({info['duration_sec']:.1f}s, {info['width']}x{info['height']},"
               f" âm thanh: {'có' if info['has_audio'] else 'KHÔNG'})")
