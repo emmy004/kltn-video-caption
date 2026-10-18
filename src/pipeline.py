@@ -114,6 +114,12 @@ def stage_asr(cfg: dict, args) -> None:
 
     p, a = cfg["paths"], cfg["asr"]
     ids = todo(cfg, video_ids(cfg, args.split), "asr", None, args.force)
+    # Video không có đoạn lời nào: ghi asr.json rỗng, không cần nạp Whisper
+    silent = [v for v in ids if not any(s.type == "speech" for s in _load_segments(cfg, v))]
+    for vid in silent:
+        io.save_json(io.cache_path(p["cache"], vid, "asr"), {"results": [], "elapsed_sec": 0.0})
+        log.info("asr %s: không có đoạn lời, bỏ qua", vid)
+    ids = [v for v in ids if v not in silent]
     if not ids:
         return
     asr = WhisperASR(a["model"], a["device"], a["compute_type"], a["language"], a["beam_size"])
