@@ -32,7 +32,8 @@ def probe_video(path: str) -> dict:
 
     out = subprocess.run(
         ["ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams", path],
-        capture_output=True, text=True, check=True,
+        # utf-8: metadata của video YouTube có tiêu đề tiếng Việt; Windows mặc định đọc cp1252 sẽ lỗi
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=True,
     )
     info = json.loads(out.stdout)
     video = next((s for s in info["streams"] if s["codec_type"] == "video"), None)

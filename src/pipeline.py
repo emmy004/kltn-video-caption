@@ -381,7 +381,7 @@ def _duration(video_path: str) -> float:
 
     out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                           "-of", "default=nw=1:nk=1", video_path],
-                         capture_output=True, text=True, check=True)
+                         capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
     return float(out.stdout.strip())
 
 
