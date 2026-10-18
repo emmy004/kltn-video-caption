@@ -16,8 +16,10 @@ Thuật toán:
   4. Đoạn ngắn hơn min_segment được gộp vào đoạn kề: ưu tiên đoạn kề CÙNG loại, nếu không có
      thì gộp vào đoạn kề dài hơn; nếu một trong hai là speech thì đoạn kết quả là speech
      (không để mất lời thoại ngắn khỏi phụ đề).
-     Sau đó gộp các đoạn kề nhau cùng loại mà không cách nhau bởi ranh giới chuyển cảnh.
-     Cuối cùng chia đều đoạn non_speech dài hơn max_nonspeech (cảnh quay liền dài).
+     Sau đó gộp các đoạn kề cùng loại: speech luôn gộp (chuyển cảnh không cắt ngang câu nói),
+     non_speech chỉ gộp khi không cách nhau bởi ranh giới chuyển cảnh.
+     Các đoạn non_speech liền nhau ngắn hơn min_nonspeech được gộp (kể cả qua chuyển cảnh nhanh),
+     rồi chia đều đoạn non_speech dài hơn max_nonspeech (cảnh quay liền dài).
   5. Đoạn non_speech nằm giữa hai đoạn speech → is_gap = True (dùng cho bộ quyết định 3.3.4).
 
 Độ phức tạp: O((m + k) log(m + k)) với m = số khoảng giọng nói, k = số chuyển cảnh
@@ -89,13 +91,15 @@ def merge_short(segments: list[Segment], min_segment: float,
         keep_type = "speech" if "speech" in (segs[i].type, segs[target].type) else "non_speech"
         segs[lo:hi + 1] = [Segment(0, segs[lo].start, segs[hi].end, keep_type)]
 
-    # 4b. gộp các đoạn kề cùng loại nếu ranh giới giữa chúng không phải chuyển cảnh
+    # 4b. gộp các đoạn kề cùng loại. Đoạn speech luôn gộp: chuyển cảnh không được cắt ngang câu nói
+    # (Whisper cần cả câu để nghe đúng, phụ đề không bị ngắt giữa câu). Đoạn non_speech chỉ gộp
+    # nếu ranh giới giữa chúng không phải chuyển cảnh.
     shots = shots or []
     merged = [segs[0]]
     for s in segs[1:]:
         prev = merged[-1]
         is_shot_cut = any(abs(prev.end - t) < merge_tol for t in shots)
-        if s.type == prev.type and not is_shot_cut:
+        if s.type == prev.type and (s.type == "speech" or not is_shot_cut):
             merged[-1] = Segment(0, prev.start, s.end, prev.type)
         else:
             merged.append(s)
@@ -122,6 +126,26 @@ def mark_gaps(segments: list[Segment]) -> list[Segment]:
     return segments
 
 
+def merge_short_nonspeech(segments: list[Segment], min_len: float | None) -> list[Segment]:
+    """Bước 4c: gộp các đoạn non_speech liền nhau, kể cả qua ranh giới chuyển cảnh, cho đến khi
+    mỗi đoạn dài ít nhất min_len. Video ngắn mạng xã hội cắt cảnh ~1 giây/lần; không gộp thì mỗi
+    giây một câu mô tả (không kịp đọc) và InternVideo2 phải chạy rất nhiều lần."""
+    if not min_len or not segments:
+        return segments
+    out = [segments[0]]
+    for s in segments[1:]:
+        prev = out[-1]
+        if s.type == "non_speech" and prev.type == "non_speech" and prev.duration < min_len:
+            out[-1] = Segment(0, prev.start, s.end, "non_speech")
+        else:
+            out.append(s)
+    # Mẩu cuối còn ngắn thì gộp ngược vào đoạn non_speech trước nó
+    if (len(out) > 1 and out[-1].type == "non_speech" and out[-1].duration < min_len
+            and out[-2].type == "non_speech"):
+        out[-2:] = [Segment(0, out[-2].start, out[-1].end, "non_speech")]
+    return out
+
+
 def split_long_nonspeech(segments: list[Segment], max_len: float | None) -> list[Segment]:
     """Bước 4c: đoạn không lời dài hơn max_len (cảnh quay liền, không chuyển cảnh) được chia đều,
     để phụ đề mô tả cảnh không phủ cả chục giây bằng một câu. Đoạn có lời giữ nguyên
@@ -142,10 +166,11 @@ def split_long_nonspeech(segments: list[Segment], max_len: float | None) -> list
 
 def build_timeline(speech: list[tuple[float, float]], shots: list[float], duration: float,
                    merge_tol: float, min_segment: float, speech_ratio: float,
-                   max_nonspeech: float | None = None) -> list[Segment]:
+                   max_nonspeech: float | None = None, min_nonspeech: float | None = None) -> list[Segment]:
     cuts = collect_cut_points(speech, shots, duration, merge_tol)
     segments = label_segments(cuts, speech, speech_ratio)
     segments = merge_short(segments, min_segment, shots, merge_tol)
+    segments = merge_short_nonspeech(segments, min_nonspeech)
     segments = split_long_nonspeech(segments, max_nonspeech)
     for i, seg in enumerate(segments):
         seg.idx = i

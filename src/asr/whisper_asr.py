@@ -18,10 +18,20 @@ SAMPLE_RATE = 16000
 
 
 def load_audio(wav_path: str):
-    """Mảng float32 mono 16 kHz, đọc một lần cho cả video."""
-    from faster_whisper import decode_audio
+    """Mảng float32 mono 16 kHz, đọc một lần cho cả video.
 
-    return decode_audio(wav_path, sampling_rate=SAMPLE_RATE)
+    Đọc bằng soundfile (WAV đã chuẩn hóa ở bước prep) thay vì faster_whisper.decode_audio:
+    bản decode_audio của faster-whisper 1.1.0 gọi av.open(metadata_errors=...), tham số đã bị
+    bỏ trong PyAV mới (lỗi trên Kaggle)."""
+    import numpy as np
+    import soundfile as sf
+
+    data, sr = sf.read(wav_path, dtype="float32", always_2d=False)
+    if data.ndim > 1:
+        data = data.mean(axis=1)
+    if sr != SAMPLE_RATE:
+        raise ValueError(f"{wav_path}: cần {SAMPLE_RATE} Hz, nhận {sr} Hz (chạy lại bước prep)")
+    return np.ascontiguousarray(data)
 
 
 class WhisperASR:

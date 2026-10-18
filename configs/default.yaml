@@ -29,6 +29,7 @@ segmentation:
   min_scene_len_sec: 0.6
   merge_tol: 0.4         # giây: hai điểm cắt gần hơn mức này thì gộp
   min_segment: 0.8       # giây: đoạn ngắn hơn gộp vào đoạn kề cùng loại
+  min_nonspeech: 2.5     # giây: gộp các đoạn không lời liền nhau ngắn hơn (cắt cảnh nhanh)
   max_nonspeech: 8.0     # giây: đoạn không lời dài hơn được chia đều (cảnh quay liền dài)
   speech_ratio: 0.5      # tỉ lệ phủ giọng nói để gán nhãn "speech"
   no_speech_prob_max: 0.6

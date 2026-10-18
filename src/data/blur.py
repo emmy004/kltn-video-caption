@@ -15,8 +15,11 @@ from pathlib import Path
 
 
 def blur_video(in_path: str, out_path: str, model_path: str, score_threshold: float = 0.6,
-               pad: float = 0.15) -> dict:
-    """Trả về thống kê: số khung, số khung có mặt, số bbox đã làm mờ."""
+               pad: float = 0.15, detect_max_side: int = 640) -> dict:
+    """Trả về thống kê: số khung, số khung có mặt, số bbox đã làm mờ.
+
+    Phát hiện mặt trên ảnh thu nhỏ (cạnh dài ≤ detect_max_side) rồi làm mờ trên ảnh gốc:
+    nhanh hơn ~4 lần với video 720x1280 mà vẫn bắt được khuôn mặt rõ nét (đối tượng cần ẩn danh)."""
     import cv2
 
     cap = cv2.VideoCapture(in_path)
@@ -25,7 +28,9 @@ def blur_video(in_path: str, out_path: str, model_path: str, score_threshold: fl
     fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
     w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-    detector = cv2.FaceDetectorYN.create(model_path, "", (w, h), score_threshold=score_threshold)
+    scale = min(1.0, detect_max_side / max(w, h))
+    dw, dh = max(1, int(w * scale)), max(1, int(h * scale))
+    detector = cv2.FaceDetectorYN.create(model_path, "", (dw, dh), score_threshold=score_threshold)
 
     stats = {"frames": 0, "frames_with_face": 0, "boxes": 0}
     with tempfile.TemporaryDirectory() as tmp:
@@ -36,11 +41,12 @@ def blur_video(in_path: str, out_path: str, model_path: str, score_threshold: fl
             if not ok:
                 break
             stats["frames"] += 1
-            _, faces = detector.detect(frame)
+            small = frame if scale == 1.0 else cv2.resize(frame, (dw, dh), interpolation=cv2.INTER_AREA)
+            _, faces = detector.detect(small)
             if faces is not None:
                 stats["frames_with_face"] += 1
                 for face in faces:
-                    _blur_box(frame, face[:4], pad)
+                    _blur_box(frame, face[:4] / scale, pad)
                     stats["boxes"] += 1
             writer.write(frame)
         writer.release()

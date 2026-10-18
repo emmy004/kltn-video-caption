@@ -102,7 +102,7 @@ def stage_segment(cfg: dict, args) -> None:
         shots = shot_boundaries(video, s["shot_detector"], s["shot_threshold"], s["min_scene_len_sec"])
         duration = _duration(video)
         segs = build_timeline(speech, shots, duration, s["merge_tol"], s["min_segment"], s["speech_ratio"],
-                              s.get("max_nonspeech"))
+                              s.get("max_nonspeech"), s.get("min_nonspeech"))
         io.save_json(io.cache_path(p["cache"], vid, "segments"),
                      {"duration": duration, "segments": [to_dict(x) for x in segs]})
         log.info("segment %s: %d đoạn", vid, len(segs))

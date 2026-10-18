@@ -86,6 +86,23 @@ def test_split_gap_stays_gap():
     assert len(gaps) == 3  # 17s lặng → 3 đoạn, đều nằm giữa hai đoạn lời
 
 
+def test_fast_cuts_merged_in_silent_video():
+    # 13.5s, cắt cảnh mỗi giây (như q001 trên Kaggle: trước đây ra 13 đoạn)
+    shots = [float(t) for t in range(1, 14)]
+    segs = build_timeline([], shots, 13.5, **PARAMS, max_nonspeech=8.0, min_nonspeech=2.5)
+    check_cover(segs, 13.5)
+    assert all(s.duration >= 2.5 for s in segs)
+    assert 3 <= len(segs) <= 5
+
+
+def test_fast_cuts_do_not_swallow_speech():
+    shots = [float(t) for t in range(1, 12)]
+    segs = build_timeline([(4.0, 7.0)], shots, 12.0, **PARAMS, max_nonspeech=8.0, min_nonspeech=2.5)
+    check_cover(segs, 12.0)
+    speech = [s for s in segs if s.type == "speech"]
+    assert len(speech) == 1 and speech[0].start == 4.0 and speech[0].end == 7.0
+
+
 def test_refine_with_whisper_drops_music():
     speech = [(0.0, 3.0), (5.0, 8.0)]
     whisper = [{"start": 0.0, "end": 3.0, "no_speech_prob": 0.1},
