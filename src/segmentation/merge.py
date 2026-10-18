@@ -114,6 +114,35 @@ def _pick_neighbor(segs: list[Segment], i: int) -> int:
     return max(pool, key=lambda j: segs[j].duration)
 
 
+# ------------------------------------------------------------------ bước 6 (sau ASR)
+def split_speech_by_pieces(seg: Segment, pieces: list[dict], max_len: float | None) -> list[tuple[Segment, list[dict]]]:
+    """Bước 6, chạy ở bước ASR: đoạn speech dài hơn max_len (người nói liên tục trên nền nhạc,
+    VAD không thấy chỗ ngừng) được chia tại ranh giới câu mà Whisper trả về.
+
+    pieces: các câu Whisper, mỗi phần tử có "start", "end" (giây, theo timeline video).
+    Gom các câu liên tiếp vào một đoạn đến khi vượt max_len; điểm cắt đặt ở đầu câu kế tiếp.
+    Các đoạn con phủ kín [seg.start, seg.end]. Một câu dài hơn max_len vẫn giữ nguyên.
+    max_len là xấp xỉ: đoạn con có thể dài hơn đúng bằng khoảng ngừng trước câu kế tiếp
+    (điểm cắt đặt ở đầu câu sau để không hở thời gian).
+    Trả về [(đoạn con, các câu thuộc đoạn đó)]."""
+    if not max_len or seg.duration <= max_len or len(pieces) <= 1:
+        return [(seg, pieces)]
+    groups: list[list[dict]] = [[pieces[0]]]
+    chunk_start = seg.start
+    for p in pieces[1:]:
+        if p["end"] - chunk_start > max_len:
+            groups.append([p])
+            chunk_start = p["start"]
+        else:
+            groups[-1].append(p)
+    out = []
+    for i, g in enumerate(groups):
+        start = seg.start if i == 0 else g[0]["start"]
+        end = seg.end if i == len(groups) - 1 else groups[i + 1][0]["start"]
+        out.append((Segment(0, start, end, "speech"), g))
+    return out
+
+
 # ------------------------------------------------------------------ bước 5
 def mark_gaps(segments: list[Segment]) -> list[Segment]:
     """Đánh dấu is_gap. Video không có đoạn speech nào → không có gap (mọi đoạn đều được mô tả)."""

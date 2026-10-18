@@ -44,6 +44,8 @@ class AsrResult:
     norm_text: str
     no_speech_prob: float
     words: list[AsrWord] = field(default_factory=list)
+    # Câu Whisper bị loại vì khớp mẫu ảo giác ("Hãy subscribe cho kênh...") — để thống kê Mục 4.7
+    dropped_hallucinations: list[str] = field(default_factory=list)
 
 
 @dataclass

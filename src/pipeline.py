@@ -122,16 +122,38 @@ def stage_asr(cfg: dict, args) -> None:
     ids = [v for v in ids if v not in silent]
     if not ids:
         return
+    from src.asr.whisper_asr import result_from_pieces
+    from src.segmentation.merge import mark_gaps, split_speech_by_pieces
+
+    max_speech = cfg["segmentation"].get("max_speech")
     asr = WhisperASR(a["model"], a["device"], a["compute_type"], a["language"], a["beam_size"])
     try:
         for vid in ids:
             t0 = time.time()
+            seg_path = io.cache_path(p["cache"], vid, "segments")
+            seg_data = io.load_json(seg_path)
             segs = _load_segments(cfg, vid)
             audio = load_audio(str(Path(p["audio"]) / f"{vid}.wav"))
-            results = [to_dict(asr.transcribe_segment(audio, s)) for s in segs if s.type == "speech"]
-            io.save_json(io.cache_path(p["cache"], vid, "asr"),
-                         {"results": results, "elapsed_sec": time.time() - t0})
-            log.info("asr %s: %d đoạn, %.1fs", vid, len(results), time.time() - t0)
+            new_segs, results = [], []
+            for s in segs:
+                if s.type != "speech":
+                    new_segs.append(s)
+                    continue
+                # Bước 6: đoạn lời dài được chia tại ranh giới câu Whisper (Mục 3.2.1)
+                for sub, pieces in split_speech_by_pieces(s, asr.transcribe_pieces(audio, s), max_speech):
+                    new_segs.append(sub)
+                    results.append((sub, pieces))
+            for i, s in enumerate(new_segs):
+                s.idx = i
+            mark_gaps(new_segs)
+            if len(new_segs) != len(segs):  # timeline thay đổi → ghi lại segments.json
+                seg_data["segments"] = [to_dict(s) for s in new_segs]
+                io.save_json(seg_path, seg_data)
+            io.save_json(io.cache_path(p["cache"], vid, "asr"), {
+                "results": [to_dict(result_from_pieces(sub.idx, pieces)) for sub, pieces in results],
+                "elapsed_sec": time.time() - t0})
+            log.info("asr %s: %d đoạn lời (%d đoạn trước khi chia), %.1fs", vid, len(results),
+                     sum(s.type == "speech" for s in segs), time.time() - t0)
     finally:
         asr.unload()
 

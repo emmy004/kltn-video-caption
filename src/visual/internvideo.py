@@ -10,6 +10,10 @@ Dựa trên notebook test-internvideo2-chat-4-bit đã chạy được của nh�
   - Giữ nguyên `instruction` tiếng Anh mà LoRA đã được fine-tune; yêu cầu trả lời tiếng Việt
     làm mô hình thoái hóa → mô tả bằng tiếng Anh, Vistral chuyển sang tiếng Việt (Mục 3.3.1).
   - Đầu ra dài dễ lan man, dính chữ → yêu cầu 1–2 câu, max_new_tokens nhỏ.
+  - Chạy thật trên Kaggle (3 video tiếng Việt): mô hình vẫn viết dài, bịa chi tiết văn hóa
+    (bánh canh Nha Trang thành "Thai cuisine... green curry") và thêm câu chat ("I hope you find
+    these details helpful! 😊") → câu hỏi cấm đoán tên món/địa danh/quốc gia, và clean_description()
+    chỉ giữ tối đa 2 câu hoàn chỉnh, bỏ câu chat (Mục 3.3.1, phân tích lỗi Mục 4.7).
 
 Input : video đã làm mờ + segments.json
 Output: visual.json = list[VisualResult] cho MỌI đoạn
@@ -18,12 +22,14 @@ Output: visual.json = list[VisualResult] cho MỌI đoạn
 from __future__ import annotations
 
 import gc
+import re
 
 from src.common.schema import Segment, VisualResult
 
 QUESTION = {
-    "en": ("Describe this video clip in one or two short sentences: the main actions, objects and "
-           "setting. Only describe what is visible."),
+    "en": ("Describe this video clip in one short sentence of at most 25 words: the main action, "
+           "the objects and the setting. Only describe what is clearly visible. Do not guess the names "
+           "of dishes, places, countries or people unless they are written on screen."),
 }
 # Câu instruction gốc mà LoRA của mô hình được fine-tune — KHÔNG sửa
 INSTRUCTION = (
@@ -141,8 +147,32 @@ def load_clip(video_path: str, times: list[float]):
     return torch.cat([sub, glb]).unsqueeze(0)
 
 
+_CHATTY = re.compile(
+    r"\b(i hope|hope (this|these|you)|let me know|feel free|have fun|happy to help|"
+    r"this description|my observation|your (provided )?(footage|video)|any (other )?questions|"
+    r"for assistance|as an ai)\b", re.IGNORECASE)
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
+_NON_TEXT = re.compile(r"[^\w\s.,;:!?'\"()&/-]", re.UNICODE)  # emoji, ký hiệu lạ
+
+
+def clean_description(text: str, max_sentences: int = 2) -> str:
+    """Làm sạch mô tả InternVideo2: gộp khoảng trắng, bỏ emoji và câu chat với người dùng,
+    giữ tối đa max_sentences câu HOÀN CHỈNH (câu cuối bị cắt do max_new_tokens thì bỏ,
+    trừ khi không còn câu nào), viết hoa chữ đầu."""
+    text = _NON_TEXT.sub("", " ".join(text.replace("\n", " ").split()))
+    text = re.sub(r"\bw/\s*", "with ", text)
+    sentences = [s.strip() for s in _SENTENCE_END.split(text) if s.strip()]
+    kept = [s for s in sentences if not _CHATTY.search(s)]
+    complete = [s for s in kept if s[-1] in ".!?"]
+    chosen = (complete or kept)[:max_sentences]
+    out = " ".join(chosen).strip()
+    if out and out[-1] not in ".!?":
+        out = out.rstrip(",;: ") + "."
+    return out[:1].upper() + out[1:]
+
+
 def _clean(text: str) -> str:
-    return " ".join(text.replace("\n", " ").split()).strip()
+    return clean_description(text)
 
 
 def _patch_no_split_modules(modeling_utils) -> None:

@@ -31,6 +31,7 @@ segmentation:
   min_segment: 0.8       # giây: đoạn ngắn hơn gộp vào đoạn kề cùng loại
   min_nonspeech: 2.5     # giây: gộp các đoạn không lời liền nhau ngắn hơn (cắt cảnh nhanh)
   max_nonspeech: 8.0     # giây: đoạn không lời dài hơn được chia đều (cảnh quay liền dài)
+  max_speech: 10.0       # giây: đoạn lời dài hơn được chia tại ranh giới câu Whisper (ở bước asr)
   speech_ratio: 0.5      # tỉ lệ phủ giọng nói để gán nhãn "speech"
   no_speech_prob_max: 0.6
 
