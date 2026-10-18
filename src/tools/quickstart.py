@@ -80,7 +80,7 @@ def prepare(videos_dir: str, data_root: str, meta_csv: str | None = None, limit:
 
 
 def write_config(base_config: str, data_root: str, out_path: str, asr_compute_type: str | None,
-                 asr_device: str | None) -> dict:
+                 asr_device: str | None, fusion_model: str | None = None) -> dict:
     cfg = yaml.safe_load(Path(base_config).read_text(encoding="utf-8"))
     root = Path(data_root).as_posix()
     cfg["paths"]["data_root"] = root
@@ -90,6 +90,8 @@ def write_config(base_config: str, data_root: str, out_path: str, asr_compute_ty
         cfg["asr"]["compute_type"] = asr_compute_type
     if asr_device:
         cfg["asr"]["device"] = asr_device
+    if fusion_model:  # chỉ để chạy thử khi chưa có quyền tải Vistral; không dùng cho kết quả báo cáo
+        cfg["fusion"]["model"] = fusion_model
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     Path(out_path).write_text(yaml.safe_dump(cfg, allow_unicode=True, sort_keys=False), encoding="utf-8")
     return cfg
@@ -105,10 +107,12 @@ def main() -> None:
     p.add_argument("--limit", type=int, help="chỉ lấy N video đầu tiên")
     p.add_argument("--asr-compute-type", help="vd float16 trên Kaggle/Colab")
     p.add_argument("--asr-device", help="cuda | cpu")
+    p.add_argument("--fusion-model", help="đổi LLM tạm thời (mặc định Vistral-7B-Chat trong config)")
     args = p.parse_args()
 
     df = prepare(args.videos, args.data_root, args.meta, args.limit)
-    write_config(args.base_config, args.data_root, args.config_out, args.asr_compute_type, args.asr_device)
+    write_config(args.base_config, args.data_root, args.config_out, args.asr_compute_type, args.asr_device,
+                 args.fusion_model)
     print(f"\n{len(df)} video sẵn sàng. Config: {args.config_out}")
     if not args.meta:
         print("Chưa có --meta: topic='vlog', has_speech=1 cho mọi video (chỉ dùng chạy thử).")
