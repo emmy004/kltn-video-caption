@@ -56,6 +56,8 @@ class VisualResult:
     lang: Literal["vi", "en"]
     text: str
     frame_times: list[float] = field(default_factory=list)
+    # Đầu ra gốc của mô hình, để làm sạch lại (--stage reclean) mà không phải chạy lại GPU
+    raw_text: str = ""
 
 
 @dataclass

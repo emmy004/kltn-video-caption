@@ -31,6 +31,7 @@ from __future__ import annotations
 from src.common.schema import Segment
 
 EPS = 1e-6
+MIN_SPEECH_TAIL = 2.0  # giây: mẩu lời cuối ngắn hơn thì gộp vào đoạn trước (bước 6)
 
 
 # ------------------------------------------------------------------ bước 1–2
@@ -135,6 +136,9 @@ def split_speech_by_pieces(seg: Segment, pieces: list[dict], max_len: float | No
             chunk_start = p["start"]
         else:
             groups[-1].append(p)
+    # Mẩu cuối quá ngắn (vd chỉ có chữ "Hết", 0,8s) gộp vào nhóm trước thay vì thành đoạn riêng
+    if len(groups) > 1 and seg.end - groups[-1][0]["start"] < MIN_SPEECH_TAIL:
+        groups[-2].extend(groups.pop())
     out = []
     for i, g in enumerate(groups):
         start = seg.start if i == 0 else g[0]["start"]

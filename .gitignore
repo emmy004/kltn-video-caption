@@ -13,6 +13,7 @@ data/cache/
 data/outputs/
 data/annotations/
 data/results/
+data/kaggle_thu/
 *.mp4
 *.wav
 
@@ -30,3 +31,6 @@ models/*.safetensors
 !.vscode/settings.json
 !.vscode/extensions.json
 .idea/
+
+# File tải về từ Kaggle (chứa video)
+*.zip

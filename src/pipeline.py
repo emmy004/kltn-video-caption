@@ -27,7 +27,7 @@ from src.common.config import load_config
 
 log = logging.getLogger("pipeline")
 
-STAGES = ("check", "split", "prep", "segment", "asr", "frames", "visual", "gate", "fusion", "export",
+STAGES = ("check", "split", "prep", "segment", "asr", "frames", "visual", "reclean", "gate", "fusion", "export",
           "annotate", "eval")
 
 
@@ -198,6 +198,26 @@ def stage_visual(cfg: dict, args) -> None:
             log.info("visual %s: %d đoạn, %.1fs", vid, len(results), time.time() - t0)
     finally:
         model.unload()
+
+
+def stage_reclean(cfg: dict, args) -> None:
+    """Máy cá nhân: áp dụng lại quy tắc làm sạch mô tả InternVideo2 lên visual.json đã có, không cần GPU.
+    Dùng raw_text nếu có (kết quả mới), nếu không thì làm sạch lại text cũ."""
+    from src.visual.internvideo import clean_description
+
+    for vid in video_ids(cfg, args.split):
+        path = io.cache_path(cfg["paths"]["cache"], vid, "visual")
+        if not io.exists(path):
+            continue
+        data = io.load_json(path)
+        changed = 0
+        for r in data["results"]:
+            new = clean_description(r.get("raw_text") or r["text"])
+            if new != r["text"]:
+                r.setdefault("raw_text", r["text"])
+                r["text"], changed = new, changed + 1
+        io.save_json(path, data)
+        log.info("reclean %s: sửa %d/%d mô tả", vid, changed, len(data["results"]))
 
 
 def stage_gate(cfg: dict, args) -> None:

@@ -94,7 +94,8 @@ class InternVideoDescriber:
         tensor = load_clip(video_path, times).to(device=self.device, dtype=self.dtype)
         with torch.no_grad():
             text = self._chat(tensor)
-        return VisualResult(segment_idx=seg.idx, lang=self.lang, text=_clean(text), frame_times=times)
+        return VisualResult(segment_idx=seg.idx, lang=self.lang, text=_clean(text), frame_times=times,
+                            raw_text=text)
 
     def _chat(self, tensor) -> str:
         import torch
@@ -153,18 +154,33 @@ _CHATTY = re.compile(
     r"for assistance|as an ai)\b", re.IGNORECASE)
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 _NON_TEXT = re.compile(r"[^\w\s.,;:!?'\"()&/-]", re.UNICODE)  # emoji, ký hiệu lạ
+# Mô hình đếm từ rồi viết phiên bản thứ hai: "... 25 words: A chef prepares ..." / "25 words or less:"
+_WORD_COUNT_META = re.compile(r"\b\d+\s+words?\b", re.IGNORECASE)
+# Ký hiệu rác kiểu "/vidvideo titleDalat - Vietnam (2021)/ title description..."
+_MARKUP = re.compile(r"\s/\S|\s\S+/\s")
+MIN_WORDS = 6  # câu đầu quá ngắn ("Food, people and scenery are visible.") thì lấy thêm câu sau
 
 
-def clean_description(text: str, max_sentences: int = 2) -> str:
-    """Làm sạch mô tả InternVideo2: gộp khoảng trắng, bỏ emoji và câu chat với người dùng,
-    giữ tối đa max_sentences câu HOÀN CHỈNH (câu cuối bị cắt do max_new_tokens thì bỏ,
-    trừ khi không còn câu nào), viết hoa chữ đầu."""
+def clean_description(text: str, max_sentences: int = 1) -> str:
+    """Làm sạch mô tả InternVideo2 (quan sát từ đầu ra thật trên Kaggle):
+    - cắt bỏ từ chỗ mô hình tự đếm từ ("25 words:") hoặc chèn ký hiệu rác ("/vid...") trở đi,
+      vì phần sau thường là phiên bản thứ hai dài dòng và bịa thêm chi tiết;
+    - bỏ emoji và câu chat với người dùng;
+    - giữ câu HOÀN CHỈNH đầu tiên (câu hỏi yêu cầu đúng một câu); nếu câu đó dưới MIN_WORDS từ
+      thì lấy thêm một câu; viết hoa chữ đầu."""
     text = _NON_TEXT.sub("", " ".join(text.replace("\n", " ").split()))
     text = re.sub(r"\bw/\s*", "with ", text)
+    for pattern in (_WORD_COUNT_META, _MARKUP):
+        m = pattern.search(text)
+        if m and m.start() > 0:
+            text = text[:m.start()].strip()
     sentences = [s.strip() for s in _SENTENCE_END.split(text) if s.strip()]
     kept = [s for s in sentences if not _CHATTY.search(s)]
     complete = [s for s in kept if s[-1] in ".!?"]
-    chosen = (complete or kept)[:max_sentences]
+    pool = complete or kept
+    chosen = pool[:max_sentences]
+    if chosen and len(chosen[0].split()) < MIN_WORDS and len(pool) > len(chosen):
+        chosen = pool[:max_sentences + 1]
     out = " ".join(chosen).strip()
     if out and out[-1] not in ".!?":
         out = out.rstrip(",;: ") + "."

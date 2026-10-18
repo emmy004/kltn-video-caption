@@ -22,17 +22,16 @@ RAW_Q003B = ("The video clip shows a person driving and then the camera pans out
              "questions for assistance! Have fun watching videos today 😊 If")
 
 
-def test_clean_keeps_two_complete_sentences():
+def test_clean_keeps_first_complete_sentence():
     out = clean_description(RAW_Q001)
-    assert out.startswith("Food is being prepared")  # viết hoa chữ đầu
-    assert out.count(".") == 2 and "Thai" not in out  # câu thứ 3 (bịa, bị cắt) bị bỏ
-    assert out.endswith("blue umbrellas.")
+    assert out == "Food is being prepared and served in a street setting."  # viết hoa chữ đầu, 1 câu
+    assert "Thai" not in out
 
 
 def test_clean_drops_truncated_tail_and_fixes_shorthand():
     out = clean_description(RAW_Q002)
     assert out.startswith("A video clip") and "scenic coast" not in out
-    assert "w/" not in out
+    assert "w/" not in clean_description("Beach filled w/people playing volleyball.")
 
 
 def test_clean_removes_chatty_sentences_and_emoji():
@@ -90,3 +89,36 @@ def test_whisper_hallucination_filter():
     r = result_from_pieces(0, pieces)
     assert r.raw_text == "Chỉ có 8k một tô thôi"
     assert r.dropped_hallucinations == ["Hãy subscribe cho kênh nhé"]
+
+
+# Lần chạy thứ hai trên Kaggle (prompt "một câu, tối đa 25 từ"): mô hình tự đếm từ rồi viết phiên bản thứ hai
+RAW2_WORDCOUNT = ("A person is cooking and serving a dish with fried chicken, noodles in broth soup garnished by green "
+                  "herbs on top of the plate. 25 words: A chef prepares an appetizing meal featuring crispy fritters "
+                  "served over rice noodle strips.")
+RAW2_LESS = ("Food preparation and serving in a street food market with various dishes. 25 words or less: A short clip "
+             "of people preparing different types foods.")
+RAW2_MARKUP = ("Aerial footage of a mountainous landscape with trees, houses and roads at sunset. /vidvideo titleDalat - "
+               "Vietnam (2021)/ title descriptionThe video clip shows the beautiful scenery in Dalate city.")
+RAW2_TRAILING = ("The video clip shows a sunset over the sea with boats and trees, transitioning to an evening view of "
+                 "lights on land. 25 words.")
+
+
+def test_clean_cuts_word_count_meta_and_markup():
+    assert clean_description(RAW2_WORDCOUNT).endswith("on top of the plate.")
+    assert "25 words" not in clean_description(RAW2_LESS)
+    assert clean_description(RAW2_MARKUP) == ("Aerial footage of a mountainous landscape with trees, houses and roads "
+                                              "at sunset.")
+    assert clean_description(RAW2_TRAILING).endswith("lights on land.")
+
+
+def test_clean_short_first_sentence_takes_next():
+    out = clean_description("Food is visible. A cook stirs noodles in a large pot at a street stall.")
+    assert out.count(".") == 2
+
+
+def test_short_speech_tail_merged():
+    seg = Segment(0, 0.0, 28.9, "speech")
+    pieces = [piece(0.0, 9.0), piece(9.5, 18.0), piece(18.4, 27.9), piece(28.1, 28.9, "Hết")]
+    parts = split_speech_by_pieces(seg, pieces, 10.0)
+    assert len(parts) == 3 and parts[-1][0].end == 28.9
+    assert parts[-1][1][-1]["text"] == "Hết"
