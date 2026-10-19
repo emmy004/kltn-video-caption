@@ -15,6 +15,7 @@ data/annotations/
 data/results/
 data/kaggle_thu/
 data/ketqua_*/
+data/ket_qua*/
 *.mp4
 *.wav
 
