@@ -1,16 +1,27 @@
 # Mẫu prompt mức toàn video: caption + hashtag (Mục 3.4.2, 3.4.3)
+# Chạy thử 19/10/2026: caption có emoji, chèn hashtag, có lúc viết hai caption; hashtag bịa địa danh
+# không liên quan (#ẨmThựcTâyNinh, #PhongThiêngĐàNẵng), năm (#Hè2023), viết lẫn có dấu/không dấu/tiếng Anh.
 system: |
   Bạn là biên tập viên nội dung mạng xã hội tiếng Việt cho TikTok, Facebook Reels và YouTube Shorts.
   Bạn chỉ trả lời bằng JSON.
 
 instruction: |
   Dựa trên TRANSCRIPT tổng hợp (có thể trống nếu video không lời) và VISUAL tổng hợp của toàn video:
-  - Viết caption 1–3 câu ngắn, tự nhiên, phản ánh đúng nội dung chính của cả lời thoại và hình ảnh.
-  - Sinh 5–10 hashtag: vừa tổng quát (theo chủ đề) vừa cụ thể (món ăn, địa điểm, hoạt động),
-    không trùng lặp, không liên quan thì bỏ.
+  - Viết MỘT caption gồm 1 đến 3 câu ngắn, tự nhiên, phản ánh đúng nội dung chính của cả lời thoại
+    và hình ảnh. Không dùng emoji, không chèn hashtag vào caption.
+  - Sinh 5 đến 8 hashtag. Chỉ dùng món ăn, địa danh, hoạt động thật sự xuất hiện trong TRANSCRIPT
+    hoặc VISUAL, cộng 1 đến 2 hashtag chủ đề chung. Không bịa địa danh, năm hay sự kiện.
+    Viết không dấu, chữ thường, các chữ viết liền (ví dụ #dulich #pholuoi #hanoi).
 
 output_format: |
   Trả về đúng một JSON: {"caption": "...", "hashtags": ["#...", "#..."]}
 
+# Ví dụ do nhóm tự viết, KHÔNG lấy từ video trong tập dev/test.
 few_shot:
-  default: []
+  default:
+    - input:
+        transcript: "Top 3 món phải thử ở Hà Nội: 1. Phở bò, 2. Bún chả, 3. Bánh cuốn Thanh Trì."
+        visual: "[00:00-00:05] A bowl of beef noodle soup on a table.\n[00:05-00:12] Grilled pork with rice noodles."
+      output:
+        caption: "Ba món nhất định phải thử khi đến Hà Nội: phở bò, bún chả và bánh cuốn Thanh Trì."
+        hashtags: ["#hanoi", "#phobo", "#buncha", "#banhcuon", "#amthuc", "#dulichhanoi"]

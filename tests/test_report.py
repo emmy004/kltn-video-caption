@@ -89,7 +89,7 @@ def test_full_report(setup, tmp_path):
 
     corr = t["4_5_correction"].df.set_index("Cấu hình")
     assert corr.loc["(c) Hiệu chỉnh có ngữ cảnh hình ảnh", "WER (%)"] == 0
-    assert corr.loc["(c) Hiệu chỉnh có ngữ cảnh hình ảnh", "Số từ đã sửa"] == 1
+    assert corr.loc["(c) Hiệu chỉnh có ngữ cảnh hình ảnh", "Số cụm từ đã sửa"] == 1
 
     cap = t["4_4_caption"].df
     row = cap[(cap["Cấu hình"].str.contains("đầy đủ")) & (cap["Tập con"] == "Toàn bộ")].iloc[0]

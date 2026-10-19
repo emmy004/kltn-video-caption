@@ -148,10 +148,12 @@ class Evaluator:
                 self._skip(f"4.5 Hiệu chỉnh transcript: thiếu fusion.{variant} cho một số video")
                 continue
             wer = metrics.wer([refs[v] for v in refs], [hyps[v] for v in refs])
-            n_corr = sum(1 for v in refs for o in self.videos[v].fusion(variant)["segments"]
-                         for c in o.get("corrections") or [] if c["original"] != c["corrected"])
+            outs = [o for v in refs for o in self.videos[v].fusion(variant)["segments"]]
+            n_corr = sum(1 for o in outs for c in o.get("corrections") or [] if c["original"] != c["corrected"])
             rows.append({"Cấu hình": VARIANT_LABELS[variant], "WER (%)": round(100 * wer, 2),
-                         "Δ so với thô (điểm %)": round(100 * (wer - raw), 2), "Số từ đã sửa": n_corr})
+                         "Δ so với thô (điểm %)": round(100 * (wer - raw), 2), "Số cụm từ đã sửa": n_corr,
+                         # đoạn mô hình cắt bớt lời quá ngưỡng nên dùng lại transcript Whisper
+                         "Đoạn dùng lại transcript": sum(1 for o in outs if o.get("fallback"))})
         if not rows:
             return
         notes = []

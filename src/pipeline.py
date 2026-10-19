@@ -27,7 +27,7 @@ from src.common.config import load_config
 
 log = logging.getLogger("pipeline")
 
-STAGES = ("check", "split", "prep", "segment", "asr", "frames", "visual", "reclean", "gate", "fusion", "export",
+STAGES = ("check", "split", "prep", "segment", "asr", "frames", "visual", "reclean", "gate", "fusion", "repost", "export",
           "annotate", "eval")
 
 
@@ -281,6 +281,28 @@ def stage_fusion(cfg: dict, args) -> None:
         llm.unload()
 
 
+def stage_repost(cfg: dict, args) -> None:
+    """Máy cá nhân: áp dụng lại hậu xử lý (chặn cắt bớt lời, tự tính từ đã sửa, làm sạch caption và hashtag)
+    lên fusion.<variant>.json đã có, không gọi lại mô hình ngôn ngữ."""
+    from src.fusion.configs import VARIANTS
+    from src.fusion.run import repost
+
+    p = cfg["paths"]
+    variants = [args.variant] if args.variant != "all" else sorted(VARIANTS)
+    for vid in video_ids(cfg, args.split):
+        segs = _load_segments(cfg, vid)
+        transcripts, visuals = _load_texts(cfg, vid)
+        for v in variants:
+            path = io.cache_path(p["cache"], vid, "fusion", v)
+            if not io.exists(path):
+                continue
+            result = repost(io.load_json(path), segs, transcripts, visuals, VARIANTS[v])
+            io.save_json(path, result)
+            fb = sum(1 for o in result["segments"] if o.get("fallback"))
+            log.info("repost[%s] %s: %d đoạn dùng lại transcript, caption %s", v, vid, fb,
+                     "bỏ qua (không có đầu vào)" if result["video"].get("skipped") else "ok")
+
+
 def stage_export(cfg: dict, args) -> None:
     """Máy cá nhân: fusion.<variant>.json → outputs/<variant>/<vid>.srt + .json."""
     from src.postprocess.srt import scene_text, split_cue, to_srt, validate
@@ -389,7 +411,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--stage", choices=STAGES, required=True)
     parser.add_argument("--split", default="dev", help="dev | test | all")
-    parser.add_argument("--variant", default="full", help="xem src/fusion/configs.py")
+    parser.add_argument("--variant", default="full", help="xem src/fusion/configs.py; bước repost nhận thêm \"all\"")
     parser.add_argument("--config", default="configs/default.yaml")
     parser.add_argument("--mock", action="store_true", help="dùng MockVisual/MockLLM trên máy cá nhân")
     parser.add_argument("--force", action="store_true", help="chạy lại kể cả khi đã có cache")

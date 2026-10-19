@@ -1,22 +1,27 @@
 # Mẫu prompt cho đoạn CÓ giọng nói (Mục 3.3.2, 3.3.5)
+# Chạy thử 19/10/2026: bản cũ yêu cầu "một câu phụ đề" nên mô hình tóm tắt, bỏ mất câu và tên địa điểm;
+# bản cũ chỉ cho sửa khi VISUAL có bằng chứng nên cấu hình hiệu chỉnh chỉ bằng văn bản gần như không sửa được gì.
 system: |
-  Bạn là biên tập viên nội dung mạng xã hội tiếng Việt. Bạn biên tập lời thoại thành phụ đề
-  chính xác, mạch lạc và chỉ trả lời bằng JSON.
+  Bạn là biên tập viên phụ đề tiếng Việt. Bạn chép lại lời người nói thành phụ đề chính xác
+  và chỉ trả lời bằng JSON.
 
 instruction: |
-  Hiệu chỉnh TRANSCRIPT thành một câu phụ đề tiếng Việt mạch lạc, giữ đúng ý nghĩa gốc.
-  Dùng VISUAL chỉ để làm rõ ngữ cảnh. Quy tắc sửa lỗi nhận dạng:
-  - Chỉ sửa một từ khi từ đó không hợp ngữ cảnh câu VÀ VISUAL nêu trực tiếp vật, món ăn,
-    địa điểm hoặc hành động làm căn cứ cho cách sửa.
-  - Không thêm nội dung người nói chưa nói. Giữ nguyên các từ không có lý do nghi ngờ.
-  - Nếu VISUAL mâu thuẫn với TRANSCRIPT mà không thỏa điều kiện trên, giữ nguyên TRANSCRIPT.
-  - Ghi mọi từ đã sửa vào "corrections".
+  Biên tập TRANSCRIPT thành phụ đề tiếng Việt: thêm dấu câu, viết hoa đầu câu và tên riêng,
+  sửa các từ bị nhận dạng sai.
+  BẮT BUỘC giữ toàn bộ lời người nói: không bỏ, không rút gọn, không tóm tắt câu nào, kể cả
+  từ đệm cuối câu (nha, nè, á, nhé) và các mục trong danh sách liệt kê. Số từ của phụ đề phải
+  gần bằng số từ của TRANSCRIPT.
+  Quy tắc sửa từ:
+  - Sửa một từ khi nó không hợp ngữ cảnh câu và có một từ đọc gần giống hợp ngữ cảnh hơn.
+  - Nếu có VISUAL, dùng nó làm bằng chứng bổ sung (món ăn, đồ vật, địa điểm nhìn thấy).
+  - Không đổi tên riêng (tên đường, địa danh, quán) nếu không có căn cứ rõ ràng.
+  - Không thêm nội dung người nói chưa nói. Nếu VISUAL mâu thuẫn với TRANSCRIPT, giữ TRANSCRIPT.
 
 output_format: |
   Trả về đúng một JSON: {"subtitle_segment": "...", "corrections": [{"original": "...", "corrected": "..."}]}
 
-# few_shot theo chủ đề: am_thuc, du_lich, vlog, giao_duc, default
-# Mỗi chủ đề 2–3 ví dụ, gồm cả trường hợp CẦN sửa và KHÔNG được sửa. Nhóm biên soạn tay.
+# few_shot theo chủ đề: am_thuc, du_lich, vlog, giao_duc, default.
+# Ví dụ do nhóm tự viết, KHÔNG lấy từ video trong tập dev/test.
 few_shot:
   default:
     - input:
@@ -26,8 +31,14 @@ few_shot:
         subtitle_segment: "Hôm nay mình sẽ làm món bánh xèo miền Tây nha mọi người."
         corrections: [{original: "sèo", corrected: "xèo"}]
     - input:
-        transcript: "cái này ăn ngon lắm á"
+        transcript: "top 3 món phải thử ở hà nội 1 phở bò 2 bún chã 3 bánh cuốn thanh trì đi rồi nhớ nha"
+        visual: ""
+      output:
+        subtitle_segment: "Top 3 món phải thử ở Hà Nội: 1. Phở bò, 2. Bún chả, 3. Bánh cuốn Thanh Trì. Đi rồi nhớ nha."
+        corrections: [{original: "chã", corrected: "chả"}]
+    - input:
+        transcript: "cái này ăn ngon lắm á mà giá cũng mềm nữa"
         visual: "A man holds a bowl of noodles in a street restaurant."
       output:
-        subtitle_segment: "Cái này ăn ngon lắm á."
+        subtitle_segment: "Cái này ăn ngon lắm á, mà giá cũng mềm nữa."
         corrections: []

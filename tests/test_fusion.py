@@ -100,7 +100,7 @@ def test_video_without_speech():
 
 
 def test_clean_hashtags():
-    assert clean_hashtags("#a, b  #A #c d") == ["#a", "#b", "#c", "#d"]
+    assert clean_hashtags("#pho, bun  #PHO #chả cá") == ["#pho", "#bun", "#cha", "#ca"]
     assert len(clean_hashtags([f"t{i}" for i in range(20)])) == 10
 
 
