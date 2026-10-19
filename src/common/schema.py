@@ -78,7 +78,7 @@ class FusionSegmentOutput:
     parse_ok: bool = True
     subtitle_raw: str | None = None  # đúng nguyên văn mô hình trả về, để hậu xử lý lại khi đổi quy tắc
     llm_corrections: list[Correction] = field(default_factory=list)  # danh sách mô hình tự khai (tham khảo)
-    fallback: bool = False  # True: mô hình cắt bớt lời quá ngưỡng, dùng lại transcript
+    fallback: bool = False  # True: mô hình cắt bớt hoặc bịa thêm lời quá ngưỡng, dùng lại transcript
     deleted_words: int = 0
     inserted_words: int = 0
 
@@ -93,6 +93,7 @@ class FusionVideoOutput:
     caption_raw: str | None = None
     hashtags_raw: list[str] = field(default_factory=list)
     skipped: bool = False  # không có thông tin đầu vào (vd cấu hình chỉ transcript với video không lời)
+    hashtags_dropped: list[str] = field(default_factory=list)  # hashtag không có căn cứ trong đầu vào, đã bỏ
 
 
 def to_dict(obj) -> dict:

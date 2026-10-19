@@ -1,6 +1,8 @@
 # Mẫu prompt cho đoạn CÓ giọng nói (Mục 3.3.2, 3.3.5)
 # Chạy thử 19/10/2026: bản cũ yêu cầu "một câu phụ đề" nên mô hình tóm tắt, bỏ mất câu và tên địa điểm;
 # bản cũ chỉ cho sửa khi VISUAL có bằng chứng nên cấu hình hiệu chỉnh chỉ bằng văn bản gần như không sửa được gì.
+# Chạy thử 20/10/2026: Vistral viết thêm cả câu không có trong lời nói ("Quán bà Tám, quán bà Tư..."),
+# nên chỉ thị nhấn mạnh không thêm câu; ví dụ danh sách không gắn địa danh.
 system: |
   Bạn là biên tập viên phụ đề tiếng Việt. Bạn chép lại lời người nói thành phụ đề chính xác
   và chỉ trả lời bằng JSON.
@@ -15,7 +17,9 @@ instruction: |
   - Sửa một từ khi nó không hợp ngữ cảnh câu và có một từ đọc gần giống hợp ngữ cảnh hơn.
   - Nếu có VISUAL, dùng nó làm bằng chứng bổ sung (món ăn, đồ vật, địa điểm nhìn thấy).
   - Không đổi tên riêng (tên đường, địa danh, quán) nếu không có căn cứ rõ ràng.
-  - Không thêm nội dung người nói chưa nói. Nếu VISUAL mâu thuẫn với TRANSCRIPT, giữ TRANSCRIPT.
+  - Không thêm nội dung người nói chưa nói: không viết tiếp câu, không thêm tên quán, tên người,
+    giá tiền hay ý kiến. Phụ đề kết thúc ở đúng chỗ TRANSCRIPT kết thúc.
+  - Nếu VISUAL mâu thuẫn với TRANSCRIPT, giữ TRANSCRIPT.
 
 output_format: |
   Trả về đúng một JSON: {"subtitle_segment": "...", "corrections": [{"original": "...", "corrected": "..."}]}
@@ -31,10 +35,10 @@ few_shot:
         subtitle_segment: "Hôm nay mình sẽ làm món bánh xèo miền Tây nha mọi người."
         corrections: [{original: "sèo", corrected: "xèo"}]
     - input:
-        transcript: "top 3 món phải thử ở hà nội 1 phở bò 2 bún chã 3 bánh cuốn thanh trì đi rồi nhớ nha"
+        transcript: "top 3 món phải thử ở quán này 1 phở bò 2 bún chã 3 bánh cuốn đi rồi nhớ nha"
         visual: ""
       output:
-        subtitle_segment: "Top 3 món phải thử ở Hà Nội: 1. Phở bò, 2. Bún chả, 3. Bánh cuốn Thanh Trì. Đi rồi nhớ nha."
+        subtitle_segment: "Top 3 món phải thử ở quán này: 1. Phở bò, 2. Bún chả, 3. Bánh cuốn. Đi rồi nhớ nha."
         corrections: [{original: "chã", corrected: "chả"}]
     - input:
         transcript: "cái này ăn ngon lắm á mà giá cũng mềm nữa"

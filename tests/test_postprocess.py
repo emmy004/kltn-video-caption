@@ -98,3 +98,37 @@ def test_guard_allows_single_filler_drops():
     # bỏ nhiều từ đệm (3/11 từ) thì vượt ngưỡng tỉ lệ: dùng lại transcript
     assert guard_subtitle("thì hai cái con đường này nó bán nhiều đồ ăn ngon",
                           "Hai con đường này bán nhiều đồ ăn ngon.")[2] is True
+
+
+def test_guard_rejects_invented_sentence():
+    # q001 đoạn 0, Vistral-7B-Chat (20/10/2026): giữ đủ lời nhưng bịa thêm 24 từ ở cuối
+    s = (T0 + " Quán bà Tám, quán bà Tư, quán bà Năm. Mấy cái đó là rẻ nhất rồi. "
+         "20 ngàn là có thể ăn được rồi.")
+    text, diff, fell_back = guard_subtitle(T0, s)
+    assert fell_back and text == T0
+    assert diff.deleted == 0 and diff.max_inserted_span > 3
+    # đổi một từ thành hai từ ("chì" -> "chè đậu") vẫn chấp nhận
+    t = "mình mua ly chì trắng miệng chỉ có 8k"
+    assert guard_subtitle(t, "Mình mua ly chè đậu trắng miệng, chỉ có 8k.")[2] is False
+
+
+def test_ground_hashtags_drops_unsupported_tags():
+    from src.postprocess.text import ground_hashtags
+
+    evidence = ("chỗ này bán bánh canh bột lọc ở thành phố nha trang đường nguyễn hữu hưng\n"
+                "[00:00-00:05] A street food stall selling fried chicken and noodles.")
+    tags = ["#nhatrang", "#banhcanh", "#banhcanhbotloc", "#hanoistreetfood", "#hanoi", "#amthuc",
+            "#dulichnhatrang", "#streetfood", "#michien", "#lan"]
+    kept, dropped = ground_hashtags(tags, evidence)
+    assert kept == ["#nhatrang", "#banhcanh", "#banhcanhbotloc", "#amthuc", "#dulichnhatrang", "#streetfood"]
+    assert dropped == ["#hanoistreetfood", "#hanoi", "#michien", "#lan"]
+
+
+def test_summarize_calls():
+    from src.fusion.vistral import summarize_calls
+
+    st = summarize_calls([{"prompt_tokens": 500, "new_tokens": 256, "sec": 20.0, "hit_max": True},
+                          {"prompt_tokens": 400, "new_tokens": 64, "sec": 12.0, "hit_max": False}])
+    assert st["calls"] == 2 and st["new_tokens"] == 320 and st["tokens_per_sec"] == 10.0
+    assert st["hit_max_new_tokens"] == 1
+    assert summarize_calls([]) == {"calls": 0}

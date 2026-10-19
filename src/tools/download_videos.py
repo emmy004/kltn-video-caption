@@ -44,7 +44,7 @@ def check_file(path: Path, row) -> tuple[dict, list[str]]:
     return info, warnings
 
 
-def download_one(url: str, out: Path, cookies_from_browser: str | None) -> None:
+def download_one(url: str, out: Path, cookies_from_browser: str | None, cookies_file: str | None = None) -> None:
     import yt_dlp
 
     tmp = out.with_suffix(".part.mp4")
@@ -59,7 +59,9 @@ def download_one(url: str, out: Path, cookies_from_browser: str | None) -> None:
         "fragment_retries": 3,
         "overwrites": True,
     }
-    if cookies_from_browser:
+    if cookies_file:
+        opts["cookiefile"] = cookies_file
+    elif cookies_from_browser:
         opts["cookiesfrombrowser"] = (cookies_from_browser,)
     with yt_dlp.YoutubeDL(opts) as ydl:
         ydl.download([url])
@@ -87,6 +89,8 @@ def main() -> None:
     ap.add_argument("--ids", nargs="*", help="chỉ tải các video_id này")
     ap.add_argument("--sleep", type=float, default=2.0, help="nghỉ giữa hai lần tải (giây)")
     ap.add_argument("--cookies-from-browser", help="chrome | edge | firefox, khi YouTube đòi đăng nhập")
+    # Chrome/Edge bản mới mã hóa cookie nên yt-dlp có thể không đọc được: xuất cookies.txt bằng tiện ích trình duyệt
+    ap.add_argument("--cookies", help="file cookies.txt (định dạng Netscape); KHÔNG commit file này")
     ap.add_argument("--update-metadata", action="store_true", help="điền width, height vào metadata.csv")
     ap.add_argument("--dry-run", action="store_true", help="chỉ liệt kê video sẽ tải")
     args = ap.parse_args()
@@ -113,7 +117,7 @@ def main() -> None:
         status, message = "co_san", ""
         if not out.is_file():
             try:
-                download_one(r.source_url, out, args.cookies_from_browser)
+                download_one(r.source_url, out, args.cookies_from_browser, args.cookies)
                 status = "da_tai"
             except Exception as e:  # noqa: BLE001 — ghi lỗi từng video, tải tiếp video khác
                 status, message = "loi", str(e).splitlines()[0][:300]

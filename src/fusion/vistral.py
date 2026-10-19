@@ -42,6 +42,16 @@ def _render_user(template: dict, context: dict) -> str:
     return "\n\n".join(blocks)
 
 
+def summarize_calls(calls: list[dict]) -> dict:
+    if not calls:
+        return {"calls": 0}
+    sec = sum(c["sec"] for c in calls)
+    new = sum(c["new_tokens"] for c in calls)
+    return {"calls": len(calls), "prompt_tokens": sum(c["prompt_tokens"] for c in calls), "new_tokens": new,
+            "gen_sec": round(sec, 1), "tokens_per_sec": round(new / sec, 2) if sec else 0.0,
+            "hit_max_new_tokens": sum(c["hit_max"] for c in calls)}
+
+
 class VistralFusion:
     """Vistral-7B-Chat NF4 4-bit (~4.5GB VRAM), chạy trên Kaggle/Colab T4."""
 
@@ -62,13 +72,21 @@ class VistralFusion:
         self.max_new_tokens = max_new_tokens
         self.temperature = temperature
         self.repetition_penalty = repetition_penalty
+        self.calls: list[dict] = []
+        # Chạy thử 20/10/2026: Vistral chậm hơn Qwen2.5-7B khoảng 12 lần trên cùng T4 → ghi lại để tìm nguyên nhân
+        devices = sorted({str(d) for d in getattr(self.model, "hf_device_map", {}).values()})
+        gpu = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
+        print(f"[fusion] {model_name}: GPU {gpu}, mô hình đặt trên {devices or [str(self.model.device)]}")
 
     def generate(self, messages: list[dict]) -> str:
+        import time
+
         import torch
 
         ids = self.tokenizer.apply_chat_template(messages, add_generation_prompt=True,
                                                  return_tensors="pt").to(self.model.device)
         sample = self.temperature > 0
+        t0 = time.time()
         with torch.no_grad():
             out = self.model.generate(
                 ids,
@@ -79,7 +97,16 @@ class VistralFusion:
                 repetition_penalty=self.repetition_penalty,
                 pad_token_id=self.tokenizer.eos_token_id,
             )
-        return self.tokenizer.decode(out[0, ids.shape[1]:], skip_special_tokens=True).strip()
+        new = out[0, ids.shape[1]:]
+        self.calls.append({"prompt_tokens": int(ids.shape[1]), "new_tokens": int(new.shape[0]),
+                           "sec": round(time.time() - t0, 2),
+                           "hit_max": int(new.shape[0]) >= self.max_new_tokens})  # không dừng ở EOS
+        return self.tokenizer.decode(new, skip_special_tokens=True).strip()
+
+    def pop_stats(self) -> dict:
+        """Tổng hợp các lần gọi từ lần pop trước (một video): số lượt, token, thời gian, tốc độ."""
+        calls, self.calls = self.calls, []
+        return summarize_calls(calls)
 
     def unload(self) -> None:
         import gc
@@ -104,6 +131,9 @@ class MockLLM:
         text = first_block.split("\n", 1)[-1][:80] if first_block else "phụ đề"
         return json.dumps({"subtitle_segment": f"[MOCK] {text}", "corrections": [], "needed": True},
                           ensure_ascii=False)
+
+    def pop_stats(self) -> dict:
+        return {}
 
     def unload(self) -> None:
         pass

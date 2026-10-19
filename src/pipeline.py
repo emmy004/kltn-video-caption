@@ -274,9 +274,12 @@ def stage_fusion(cfg: dict, args) -> None:
                                 gate_scores=scores, d_min=g["d_min"], theta=g["theta"],
                                 max_retries=fz["max_retries"])
             result["elapsed_sec"] = time.time() - t0
+            result["llm_stats"] = llm.pop_stats()
             io.save_json(io.cache_path(p["cache"], vid, "fusion", args.variant), result)
-            log.info("fusion[%s] %s: %d phụ đề, %.1fs", args.variant, vid, len(result["segments"]),
-                     time.time() - t0)
+            st = result["llm_stats"]
+            log.info("fusion[%s] %s: %d phụ đề, %.1fs, %s lượt gọi, %s token sinh, %s token/s, %s lượt chạm max_new_tokens",
+                     args.variant, vid, len(result["segments"]), time.time() - t0, st.get("calls"),
+                     st.get("new_tokens"), st.get("tokens_per_sec"), st.get("hit_max_new_tokens"))
     finally:
         llm.unload()
 

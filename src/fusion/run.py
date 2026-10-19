@@ -19,7 +19,7 @@ from src.fusion.vistral import build_messages, load_template
 from src.gate import llm_gate
 from src.gate.similarity import GateDecision, decide, speech_context
 from src.postprocess.parse import generate_json
-from src.postprocess.text import clean_caption, clean_hashtags, guard_subtitle
+from src.postprocess.text import clean_caption, clean_hashtags, ground_hashtags, guard_subtitle
 
 
 def fuse_video(segments: list[Segment], transcripts: dict[int, str], visuals: dict[int, str],
@@ -66,7 +66,8 @@ def fuse_video(segments: list[Segment], transcripts: dict[int, str], visuals: di
                 continue
         seg_out.append(_segment_output(seg.idx, data, transcript=None))
 
-    video = _video_level(segments, transcripts, visuals, variant, ask)
+    video = _video_level(segments, transcripts, visuals, variant, ask,
+                         [s.subtitle_segment for s in seg_out if s.subtitle_segment])
     return {
         "variant": variant.name,
         "segments": [to_dict(s) for s in seg_out],
@@ -94,7 +95,7 @@ def _gate(seg, segments, transcripts, variant, gate_scores, d_min, theta):
 
 
 def _segment_output(idx: int, data: dict | None, transcript: str | None) -> FusionSegmentOutput:
-    """Đoạn có lời (transcript khác None): kiểm tra mô hình không cắt bớt lời và tự tính từ đã sửa.
+    """Đoạn có lời (transcript khác None): kiểm tra mô hình không cắt bớt hay bịa thêm lời, tự tính từ đã sửa.
     Đoạn mô tả cảnh (transcript None): dùng nguyên câu mô hình viết."""
     if data is None:
         return FusionSegmentOutput(idx, transcript, parse_ok=False, fallback=transcript is not None)
@@ -105,8 +106,9 @@ def _segment_output(idx: int, data: dict | None, transcript: str | None) -> Fusi
         return FusionSegmentOutput(idx, raw or None, needed=data.get("needed"), subtitle_raw=raw,
                                    llm_corrections=llm_corr)
     text, diff, fell_back = guard_subtitle(transcript, raw)
+    applied = [] if fell_back else [Correction(a, b) for a, b in diff.corrections]
     return FusionSegmentOutput(
-        idx, text, [Correction(a, b) for a, b in diff.corrections], needed=data.get("needed"),
+        idx, text, applied, needed=data.get("needed"),
         subtitle_raw=raw, llm_corrections=llm_corr, fallback=fell_back,
         deleted_words=diff.deleted, inserted_words=diff.inserted)
 
@@ -119,7 +121,7 @@ def _video_inputs(segments, transcripts, visuals, variant) -> tuple[str, str]:
     return transcript_all, visual_all
 
 
-def _video_level(segments, transcripts, visuals, variant, ask) -> FusionVideoOutput:
+def _video_level(segments, transcripts, visuals, variant, ask, subtitles: list[str]) -> FusionVideoOutput:
     transcript_all, visual_all = _video_inputs(segments, transcripts, visuals, variant)
     if not transcript_all and not visual_all:
         # Không có thông tin để viết caption (vd cấu hình chỉ transcript với video không lời): không gọi mô hình
@@ -127,13 +129,21 @@ def _video_level(segments, transcripts, visuals, variant, ask) -> FusionVideoOut
     data = ask("video", {"transcript": transcript_all, "visual": visual_all}, ("caption", "hashtags"))
     if data is None:
         return FusionVideoOutput(caption="", hashtags=[], parse_ok=False)
-    return _video_output(str(data["caption"]), data["hashtags"])
+    return _video_output(str(data["caption"]), data["hashtags"], _evidence(transcript_all, visual_all, subtitles))
 
 
-def _video_output(caption_raw: str, hashtags_raw) -> FusionVideoOutput:
+def _evidence(transcript_all: str, visual_all: str, subtitles: list[str]) -> str:
+    """Văn bản dùng để kiểm hashtag: lời thoại, mô tả hình ảnh và phụ đề đã qua kiểm tra (không gồm caption,
+    vì caption có thể chép chi tiết sai)."""
+    return "\n".join([transcript_all, visual_all, *subtitles])
+
+
+def _video_output(caption_raw: str, hashtags_raw, evidence: str) -> FusionVideoOutput:
     tags_raw = hashtags_raw if isinstance(hashtags_raw, list) else [hashtags_raw]
-    return FusionVideoOutput(caption=clean_caption(caption_raw), hashtags=clean_hashtags(hashtags_raw),
-                             caption_raw=caption_raw.strip(), hashtags_raw=[str(t) for t in tags_raw])
+    kept, dropped = ground_hashtags(clean_hashtags(hashtags_raw), evidence)
+    return FusionVideoOutput(caption=clean_caption(caption_raw), hashtags=kept[:8],
+                             caption_raw=caption_raw.strip(), hashtags_raw=[str(t) for t in tags_raw],
+                             hashtags_dropped=dropped)
 
 
 def repost(result: dict, segments: list[Segment], transcripts: dict[int, str], visuals: dict[int, str],
@@ -161,8 +171,10 @@ def repost(result: dict, segments: list[Segment], transcripts: dict[int, str], v
     elif not video.get("parse_ok", True):
         new_video = FusionVideoOutput(caption="", hashtags=[], parse_ok=False)
     else:
+        subtitles = [o["subtitle_segment"] for o in new_segments if o.get("subtitle_segment")]
         new_video = _video_output(video.get("caption_raw") or video["caption"],
-                                  video.get("hashtags_raw") or video["hashtags"])
+                                  video.get("hashtags_raw") or video["hashtags"],
+                                  _evidence(transcript_all, visual_all, subtitles))
     return {**result, "segments": new_segments, "video": to_dict(new_video)}
 
 

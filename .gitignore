@@ -36,3 +36,6 @@ models/*.safetensors
 
 # File tải về từ Kaggle (chứa video)
 *.zip
+
+# Cookie trình duyệt dùng để tải video (thông tin đăng nhập)
+cookies*.txt
