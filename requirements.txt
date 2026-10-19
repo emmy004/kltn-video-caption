@@ -9,6 +9,7 @@ opencv-python==4.10.0.84
 scenedetect==0.6.5
 silero-vad==5.1.2
 soundfile==0.12.1
+yt-dlp  # tải video theo metadata (src/tools/download_videos.py); không ghim phiên bản vì YouTube đổi API thường xuyên
 
 # ASR
 faster-whisper==1.1.0
