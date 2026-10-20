@@ -44,6 +44,22 @@ def check_file(path: Path, row) -> tuple[dict, list[str]]:
     return info, warnings
 
 
+def find_deno() -> str | None:
+    """yt-dlp bản mới cần Deno để giải mã trang YouTube (thiếu thì lỗi "The page needs to be reloaded").
+    winget cài Deno vào thư mục riêng, VS Code mở từ trước chưa có trong PATH, nên tìm thêm ở đó."""
+    import os
+    import shutil
+
+    found = shutil.which("deno")
+    if found:
+        return found
+    candidates = [Path.home() / ".deno" / "bin" / "deno.exe"]
+    winget = Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft" / "WinGet" / "Packages"
+    if winget.is_dir():
+        candidates += sorted(winget.glob("DenoLand.Deno*/deno.exe"))
+    return next((str(p) for p in candidates if p.is_file()), None)
+
+
 def download_one(url: str, out: Path, cookies_from_browser: str | None, cookies_file: str | None = None) -> None:
     import yt_dlp
 
@@ -59,6 +75,9 @@ def download_one(url: str, out: Path, cookies_from_browser: str | None, cookies_
         "fragment_retries": 3,
         "overwrites": True,
     }
+    deno = find_deno()
+    if deno:
+        opts["js_runtimes"] = {"deno": {"path": deno}}
     if cookies_file:
         opts["cookiefile"] = cookies_file
     elif cookies_from_browser:
@@ -106,6 +125,7 @@ def main() -> None:
 
     todo = [r for r in rows.itertuples(index=False) if not (raw / f"{r.video_id}.mp4").is_file()]
     print(f"{len(rows)} video trong lựa chọn, {len(rows) - len(todo)} đã có file, cần tải {len(todo)}.")
+    print("Deno:", find_deno() or "KHÔNG TÌM THẤY → winget install DenoLand.Deno (YouTube sẽ báo lỗi)")
     if args.dry_run:
         for r in todo:
             print(f"  {r.video_id}  {r.source_url}")

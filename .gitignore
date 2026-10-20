@@ -39,3 +39,5 @@ models/*.safetensors
 
 # Cookie trình duyệt dùng để tải video (thông tin đăng nhập)
 cookies*.txt
+*.rar
+*.7z
