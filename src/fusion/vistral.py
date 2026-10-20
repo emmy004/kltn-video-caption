@@ -42,6 +42,26 @@ def _render_user(template: dict, context: dict) -> str:
     return "\n\n".join(blocks)
 
 
+def _patch_single_device_dispatch() -> None:
+    """transformers 4.39 + accelerate mới: khi cả mô hình 4-bit nằm trên MỘT GPU, accelerate gọi model.to(),
+    transformers báo "`.to` is not supported for 4-bit". Ép accelerate gắn hook thay vì gọi .to()
+    (trọng số 4-bit đã nằm sẵn trên GPU khi nạp). Chia 2 GPU thì không gặp lỗi này nhưng sinh token chậm."""
+    import inspect
+
+    from transformers import modeling_utils
+
+    orig = modeling_utils.dispatch_model
+    if getattr(orig, "_kltn_patched", False) or "force_hooks" not in inspect.signature(orig).parameters:
+        return
+
+    def dispatch(model, **kwargs):
+        kwargs.setdefault("force_hooks", True)
+        return orig(model, **kwargs)
+
+    dispatch._kltn_patched = True
+    modeling_utils.dispatch_model = dispatch
+
+
 def summarize_calls(calls: list[dict]) -> dict:
     if not calls:
         return {"calls": 0}
@@ -65,6 +85,7 @@ class VistralFusion:
             quant = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
                                        bnb_4bit_compute_dtype=torch.float16,
                                        bnb_4bit_use_double_quant=True)
+            _patch_single_device_dispatch()
         self.tokenizer = AutoTokenizer.from_pretrained(model_name)
         self.model = AutoModelForCausalLM.from_pretrained(
             model_name, torch_dtype=torch.float16, device_map="auto", quantization_config=quant,

@@ -132,3 +132,26 @@ def test_summarize_calls():
     assert st["calls"] == 2 and st["new_tokens"] == 320 and st["tokens_per_sec"] == 10.0
     assert st["hit_max_new_tokens"] == 1
     assert summarize_calls([]) == {"calls": 0}
+
+
+def test_single_device_dispatch_patch_forces_hooks(monkeypatch):
+    # Kaggle (20/10/2026): transformers 4.39 + accelerate mới, Vistral 4-bit trên 1 GPU → model.to() lỗi
+    import types
+
+    import transformers
+
+    from src.fusion import vistral
+
+    seen = {}
+
+    def fake_dispatch(model, device_map=None, force_hooks=False, **kw):
+        seen.update(device_map=device_map, force_hooks=force_hooks)
+
+    fake = types.SimpleNamespace(dispatch_model=fake_dispatch)
+    monkeypatch.setattr(transformers, "modeling_utils", fake, raising=False)
+    vistral._patch_single_device_dispatch()
+    fake.dispatch_model("m", device_map={"": 0})
+    assert seen == {"device_map": {"": 0}, "force_hooks": True}
+    patched = fake.dispatch_model
+    vistral._patch_single_device_dispatch()  # gọi lại không bọc thêm lớp nữa
+    assert fake.dispatch_model is patched
