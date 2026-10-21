@@ -97,7 +97,14 @@ class VistralFusion:
         # Chạy thử 20/10/2026: Vistral chậm hơn Qwen2.5-7B khoảng 12 lần trên cùng T4 → ghi lại để tìm nguyên nhân
         devices = sorted({str(d) for d in getattr(self.model, "hf_device_map", {}).values()})
         gpu = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
-        print(f"[fusion] {model_name}: GPU {gpu}, mô hình đặt trên {devices or [str(self.model.device)]}")
+        # Kaggle 21/10/2026: Vistral chỉ ~0,6 token/s trên một T4 dù nằm trọn trên GPU. Nghi config của mô hình
+        # tắt KV cache (use_cache=False) → mỗi token tính lại cả prompt. Luôn bật lại và in giá trị gốc để kiểm chứng.
+        orig_cache = getattr(self.model.config, "use_cache", None)
+        self.model.config.use_cache = True
+        if getattr(self.model, "generation_config", None) is not None:
+            self.model.generation_config.use_cache = True
+        print(f"[fusion] {model_name}: GPU {gpu}, mô hình đặt trên {devices or [str(self.model.device)]}, "
+              f"use_cache gốc = {orig_cache}")
 
     def generate(self, messages: list[dict]) -> str:
         import time
@@ -117,6 +124,7 @@ class VistralFusion:
                 top_p=0.95 if sample else None,
                 repetition_penalty=self.repetition_penalty,
                 pad_token_id=self.tokenizer.eos_token_id,
+                use_cache=True,
             )
         new = out[0, ids.shape[1]:]
         self.calls.append({"prompt_tokens": int(ids.shape[1]), "new_tokens": int(new.shape[0]),
