@@ -198,7 +198,7 @@ for variant in PHASE_VARIANTS[PHASE]:
     if (time.time() - T_START) / 3600 > MAX_HOURS:
         print(f"\\n!!! Đã chạy {(time.time() - T_START) / 3600:.1f} giờ > MAX_HOURS: bỏ qua {variant} và các cấu hình sau")
         break
-    run("fusion", "--variant", variant, one_gpu=FUSION_ONE_GPU and variant != "corr_raw")
+    run("fusion", "--variant", variant, one_gpu=FUSION_ONE_GPU)  # corr_raw vẫn gọi mô hình cho caption, hashtag
     for alias in ALIASES.get(variant, []):
         copy_alias(variant, alias)
     done += [variant, *ALIASES.get(variant, [])]
