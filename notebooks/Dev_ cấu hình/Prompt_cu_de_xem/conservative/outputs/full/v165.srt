@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:01,900
+Người phụ nữ nằm trên ghế gỗ với những con vịt trắng xung quanh.
+
+2
+00:00:01,900 --> 00:00:08,847
+[Người phụ nữ nằm trên ghế dài với những con vịt trắng xung quanh]
+
+3
+00:00:08,847 --> 00:00:15,793
+[Người phụ nữ nằm trên ghế gỗ, những con vịt trắng mổ vào chân và bụng cô ấy]
+
+4
+00:00:15,793 --> 00:00:22,740
+[Người phụ nữ nằm trên ghế dài với những con vịt trắng xung quanh]
+
+5
+00:00:22,740 --> 00:00:29,687
+[Người phụ nữ nằm trên nền gỗ với những con vịt trắng xung quanh]
+
+6
+00:00:29,687 --> 00:00:36,633
+[Người phụ nữ nằm trên nền gỗ với những con vịt trắng xung quanh]

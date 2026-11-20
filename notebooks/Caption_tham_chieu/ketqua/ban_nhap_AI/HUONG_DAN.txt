@@ -1,0 +1,5 @@
+﻿100 video thuộc long, mỗi video có 2 caption NHÁP AI.
+Đầu vào: khung hình trích mẫu và transcript ASR trong 5 ZIP. Chưa nghe âm thanh hay xem toàn bộ video.
+Mở từng video, kiểm tra và sửa cả hai caption. Sau khi thực sự duyệt: điền reviewer, reviewed=1, caption_source=AI_assisted_human_review.
+Dùng 5 CSV theo batch để đưa lại notebook. CSV tổng 100 dòng chỉ để tiện tra cứu; không nạp đồng thời bản tổng và bản batch vì trùng mã.
+Không dùng bản nháp chưa duyệt làm tham chiếu chính thức. Những mô tả còn chung cần bổ sung sau khi xem video.

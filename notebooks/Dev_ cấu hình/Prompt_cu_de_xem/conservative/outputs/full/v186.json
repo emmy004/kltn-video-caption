@@ -1,0 +1,35 @@
+{
+  "video_id": "v186",
+  "variant": "full",
+  "caption": "Hướng dẫn gấp giấy origami: hướng dẫn từng bước để tạo ra một chiếc áo nhỏ xinh xắn.",
+  "hashtags": [
+    "#gapgiay"
+  ],
+  "srt_errors": [],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 1.6,
+      "kind": "scene",
+      "text": "[Một bàn tay gấp một tờ giấy vuông thành lưới]"
+    },
+    {
+      "start": 1.6,
+      "end": 2.5,
+      "kind": "speech",
+      "text": "Bàn tay gấp một tờ giấy nhỏ với ánh sáng laser hồng."
+    },
+    {
+      "start": 2.5,
+      "end": 5.3,
+      "kind": "scene",
+      "text": "[Tay gấp một hình nhỏ từ giấy đồ thị]"
+    },
+    {
+      "start": 5.3,
+      "end": 8.166667,
+      "kind": "scene",
+      "text": "[Tay gấp và thao tác với một chiếc áo nhỏ gấp giấy]"
+    }
+  ]
+}

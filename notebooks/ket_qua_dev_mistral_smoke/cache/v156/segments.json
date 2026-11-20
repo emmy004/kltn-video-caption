@@ -1,0 +1,33 @@
+{
+  "duration": 19.1,
+  "segments": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 6.0,
+      "type": "non_speech",
+      "is_gap": false
+    },
+    {
+      "idx": 1,
+      "start": 6.0,
+      "end": 9.2,
+      "type": "non_speech",
+      "is_gap": false
+    },
+    {
+      "idx": 2,
+      "start": 9.2,
+      "end": 12.0,
+      "type": "non_speech",
+      "is_gap": false
+    },
+    {
+      "idx": 3,
+      "start": 12.0,
+      "end": 19.1,
+      "type": "non_speech",
+      "is_gap": false
+    }
+  ]
+}

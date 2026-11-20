@@ -1,0 +1,69 @@
+{
+  "results": [
+    {
+      "segment_idx": 0,
+      "lang": "en",
+      "text": "Aerial view of a mountainous landscape with the words \"Vietnam\" and \"Nam\" appearing on screen.",
+      "frame_times": [
+        0.375,
+        1.125,
+        1.875,
+        2.625,
+        3.375,
+        4.125,
+        4.875,
+        5.625
+      ],
+      "raw_text": "Aerial view of a mountainous landscape with the words \"Vietnam\" and \"Nam\" appearing on screen."
+    },
+    {
+      "segment_idx": 1,
+      "lang": "en",
+      "text": "Aerial view of a mountainous landscape with sun rays shining through the clouds, text \"AM\" and \"Vietnam Nam\" appearing on screen.",
+      "frame_times": [
+        6.2,
+        6.6,
+        7.0,
+        7.3999999999999995,
+        7.8,
+        8.2,
+        8.6,
+        9.0
+      ],
+      "raw_text": "Aerial view of a mountainous landscape with sun rays shining through the clouds, text \"AM\" and \"Vietnam Nam\" appearing on screen."
+    },
+    {
+      "segment_idx": 2,
+      "lang": "en",
+      "text": "Aerial shots of a mountainous region with rivers, buildings and temples.",
+      "frame_times": [
+        9.375,
+        9.725,
+        10.075,
+        10.424999999999999,
+        10.775,
+        11.125,
+        11.475,
+        11.825
+      ],
+      "raw_text": "Aerial shots of a mountainous region with rivers, buildings and temples."
+    },
+    {
+      "segment_idx": 3,
+      "lang": "en",
+      "text": "Aerial shots of various landscapes including mountains, beaches and a statue on top of a hill.",
+      "frame_times": [
+        12.44375,
+        13.33125,
+        14.21875,
+        15.106250000000001,
+        15.99375,
+        16.88125,
+        17.76875,
+        18.65625
+      ],
+      "raw_text": "Aerial shots of various landscapes including mountains, beaches and a statue on top of a hill."
+    }
+  ],
+  "elapsed_sec": 11.503591537475586
+}

@@ -1,0 +1,64 @@
+paths:
+  data_root: /tmp/kltn-mistral-dev-o3_ytls1/data
+  metadata: /tmp/kltn-mistral-dev-o3_ytls1/data/metadata.csv
+  splits_dir: /tmp/kltn-mistral-dev-o3_ytls1/data/splits
+  raw_videos: raw_videos
+  blurred_videos: blurred_videos
+  audio: audio
+  frames: frames
+  cache: cache
+  outputs: outputs
+  annotations: annotations
+  results: results
+seed: 42
+split:
+  dev_size: 40
+blur:
+  model_path: models/face_detection_yunet_2023mar.onnx
+  score_threshold: 0.6
+segmentation:
+  vad_threshold: 0.5
+  min_speech_ms: 250
+  min_silence_ms: 300
+  shot_detector: adaptive
+  shot_threshold: 3.0
+  min_scene_len_sec: 0.6
+  merge_tol: 0.4
+  min_segment: 0.8
+  min_nonspeech: 2.5
+  max_nonspeech: 8.0
+  max_speech: 10.0
+  speech_ratio: 0.5
+  no_speech_prob_max: 0.6
+frames:
+  min_frames: 2
+  max_frames: 8
+  sec_per_frame: 1.5
+asr:
+  model: large-v3
+  device: cpu
+  compute_type: int8
+  language: vi
+  beam_size: 5
+visual:
+  backend: internvideo
+  model: OpenGVLab/InternVideo2-Chat-8B
+  load_in_4bit: true
+  lang: en
+  max_new_tokens: 96
+  num_frames: 8
+  repetition_penalty: 1.3
+fusion:
+  backend: vistral
+  model: Viet-Mistral/Vistral-7B-Chat
+  load_in_4bit: true
+  max_new_tokens: 256
+  temperature: 0.2
+  max_retries: 2
+gate:
+  embedding_model: BAAI/bge-m3
+  d_min: 1.5
+  theta: 0.6
+eval:
+  bertscore_model: xlm-roberta-large
+  bertscore_layers: 17

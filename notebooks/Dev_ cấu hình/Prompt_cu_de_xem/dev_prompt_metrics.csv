@@ -1,0 +1,3 @@
+﻿prompt,n_videos,n_speech_videos,wer,substitutions,deletions,insertions,fallback_segments,speech_segments,srt_errors,human_quality_mean
+baseline,40,28,0.05727736367202824,167,16,109,18,156,0,2.625
+conservative,40,28,0.06080816006276971,172,27,111,18,156,0,2.6

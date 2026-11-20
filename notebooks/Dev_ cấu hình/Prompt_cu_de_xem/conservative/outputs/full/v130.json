@@ -1,0 +1,48 @@
+{
+  "video_id": "v130",
+  "variant": "full",
+  "caption": "Não chúng ta tiêu thụ nhiều năng lượng như thế nào: tưởng tượng bạn cần 160 viên pin AA mỗi ngày, 60.000 viên mỗi năm và 4 triệu viên suốt đời!",
+  "hashtags": [
+    "#nao",
+    "#pinaa"
+  ],
+  "srt_errors": [],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 3.8504347826086955,
+      "kind": "speech",
+      "text": "Nếu bạn nhét 2 viên pin AA vào đầu, nghĩ là đủ để cấp điện cho não suốt ngày, thì"
+    },
+    {
+      "start": 3.8504347826086955,
+      "end": 6.56,
+      "kind": "speech",
+      "text": "não bạn thật ra chạy bằng điện năng ngang 1 bóng đèn nhỏ,"
+    },
+    {
+      "start": 6.56,
+      "end": 10.841073825503356,
+      "kind": "speech",
+      "text": "Nghĩa là bạn cần hơn 160 viên pin AA cho chỉ 1 ngày não hoạt động thôi đó."
+    },
+    {
+      "start": 10.841073825503356,
+      "end": 15.18,
+      "kind": "speech",
+      "text": "Chạy cả năm thì phải gần 60.000 viên, đủ để lấp đầy cả 1 thùng rác to đùng."
+    },
+    {
+      "start": 15.18,
+      "end": 19.62716075,
+      "kind": "speech",
+      "text": "Suốt đời bạn, não sẽ xảy hơn 4 triệu viên, nếu xếp trồng lên, cao hơn nửa đường tới"
+    },
+    {
+      "start": 19.62716075,
+      "end": 20.966667,
+      "kind": "speech",
+      "text": "trạm vũ trụ quốc tế luôn."
+    }
+  ]
+}

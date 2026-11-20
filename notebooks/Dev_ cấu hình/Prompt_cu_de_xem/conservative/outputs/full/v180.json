@@ -1,0 +1,39 @@
+{
+  "video_id": "v180",
+  "variant": "full",
+  "caption": "Hướng dẫn pha chế đồ uống tại nhà: đổ đồ uống từ túi nhựa vào cốc, cẩn thận khi rót ra và dọn dẹp sau khi hoàn thành.",
+  "hashtags": [],
+  "srt_errors": [],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 3.0,
+      "kind": "scene",
+      "text": "[Người lấy đồ uống ra khỏi túi nhựa và đổ vào cốc khác]"
+    },
+    {
+      "start": 3.0,
+      "end": 3.8181818181818183,
+      "kind": "speech",
+      "text": "Một bàn tay cầm một lọ chất lỏng nâu trên bàn trắng, với biểu tượng mặt cười bên"
+    },
+    {
+      "start": 3.8181818181818183,
+      "end": 3.9,
+      "kind": "speech",
+      "text": "cạnh nó."
+    },
+    {
+      "start": 3.9,
+      "end": 7.066270154761905,
+      "kind": "scene",
+      "text": "[Người đổ đồ uống từ hộp nhựa lên bàn, khiến nó tràn ra và trộn lẫn với các vật"
+    },
+    {
+      "start": 7.066270154761905,
+      "end": 7.266667,
+      "kind": "scene",
+      "text": "khác]"
+    }
+  ]
+}

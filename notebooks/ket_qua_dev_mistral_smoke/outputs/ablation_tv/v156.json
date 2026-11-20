@@ -1,0 +1,52 @@
+{
+  "video_id": "v156",
+  "variant": "ablation_tv",
+  "caption": "Khám phá vẻ đẹp thiên nhiên của Việt Nam: núi non, sông suối, đền chùa và những kỳ quan khác.",
+  "hashtags": [
+    "#vietnam",
+    "#vietnamnam",
+    "#mountains",
+    "#rivers",
+    "#temples",
+    "#statue"
+  ],
+  "srt_errors": [],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 6.0,
+      "kind": "scene",
+      "text": "[Cảnh quan núi non ở Việt Nam với chữ 'Việt Nam' và 'Nam' xuất hiện trên màn hình]"
+    },
+    {
+      "start": 6.0,
+      "end": 9.018181818181818,
+      "kind": "scene",
+      "text": "[Cảnh núi non với ánh nắng xuyên qua mây, chữ 'AM' và 'Việt Nam' xuất hiện trên màn"
+    },
+    {
+      "start": 9.018181818181818,
+      "end": 9.2,
+      "kind": "scene",
+      "text": "hình]"
+    },
+    {
+      "start": 9.2,
+      "end": 12.0,
+      "kind": "scene",
+      "text": "[Cảnh quay trên không của khu vực miền núi với sông, công trình và đền chùa]"
+    },
+    {
+      "start": 12.0,
+      "end": 17.50747663551402,
+      "kind": "scene",
+      "text": "[Cảnh quay trên không của các phong cảnh khác nhau bao gồm núi non, bãi biển và một"
+    },
+    {
+      "start": 17.50747663551402,
+      "end": 19.1,
+      "kind": "scene",
+      "text": "bức tượng trên đỉnh đồi]"
+    }
+  ]
+}

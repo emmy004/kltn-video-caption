@@ -1,0 +1,86 @@
+{
+  "video_id": "v127",
+  "variant": "full",
+  "caption": "Khám phá những hành tinh khổng lồ ngoài hệ mặt trời của chúng ta: siêu trái đất, sao Mộc và hành tinh lớn nhất được phát hiện vào năm 2013.",
+  "hashtags": [
+    "#khonglo",
+    "#hanhtinh",
+    "#saomoc",
+    "#hanhtinhlonnhat"
+  ],
+  "srt_errors": [],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 2.6047058823529414,
+      "kind": "speech",
+      "text": "Đây có lẽ là hành tinh lớn nhất mà chúng ta từng biết."
+    },
+    {
+      "start": 2.6047058823529414,
+      "end": 5.788235294117647,
+      "kind": "speech",
+      "text": "Để hiểu nó lớn như thế nào, hãy lấy trái đất của chúng ta làm móc."
+    },
+    {
+      "start": 5.788235294117647,
+      "end": 9.647058823529411,
+      "kind": "speech",
+      "text": "Từ đây, to hơn một chút, đa số các hành tinh được tìm thấy được gọi là siêu trái"
+    },
+    {
+      "start": 9.647058823529411,
+      "end": 9.84,
+      "kind": "speech",
+      "text": "đất,"
+    },
+    {
+      "start": 9.84,
+      "end": 12.196284153005465,
+      "kind": "speech",
+      "text": "lớn khoảng gấp 2 lần hành tinh của chúng ta."
+    },
+    {
+      "start": 12.196284153005465,
+      "end": 16.641092896174865,
+      "kind": "speech",
+      "text": "Sao mộc là hành tinh lớn nhất trong hẹn mặt trời, lớn đến nổ có thể nhát vừa tất cả"
+    },
+    {
+      "start": 16.641092896174865,
+      "end": 19.64,
+      "kind": "speech",
+      "text": "các hành tinh khác, hay 1.300 trái đất vào bên trong nó."
+    },
+    {
+      "start": 19.64,
+      "end": 24.118646616541355,
+      "kind": "speech",
+      "text": "Và đây là sao Mộc đứng bên cạnh hành tinh lớn nhất được phát hiện vào năm 2013."
+    },
+    {
+      "start": 24.118646616541355,
+      "end": 27.18,
+      "kind": "speech",
+      "text": "Nó có đường kính gấp 7 lần Sao Mộc, khoảng 500.000 km."
+    },
+    {
+      "start": 27.18,
+      "end": 31.98276352331606,
+      "kind": "speech",
+      "text": "Hành tinh khí khổng lồ này cách chúng ta 350 năm ánh sáng và một năm ở trên hành"
+    },
+    {
+      "start": 31.98276352331606,
+      "end": 37.025665222797926,
+      "kind": "speech",
+      "text": "tinh đó sẽ bằng gấp 250 năm trên Trái Đất này và sẽ mất 5 tháng để đi một vòng quanh"
+    },
+    {
+      "start": 37.025665222797926,
+      "end": 38.766667,
+      "kind": "speech",
+      "text": "hành tinh đó bằng tàu vũ trụ."
+    }
+  ]
+}

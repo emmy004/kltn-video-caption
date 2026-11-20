@@ -1,0 +1,37 @@
+{
+  "results": [
+    {
+      "segment_idx": 0,
+      "lang": "en",
+      "text": "A man in a blue shirt crawls out of a thatched hut, retrieves his phone and smiles.",
+      "frame_times": [
+        0.50625,
+        1.5187499999999998,
+        2.53125,
+        3.5437499999999997,
+        4.5562499999999995,
+        5.56875,
+        6.58125,
+        7.59375
+      ],
+      "raw_text": "A man in a blue shirt crawls out of a thatched hut, retrieves his phone and smiles."
+    },
+    {
+      "segment_idx": 1,
+      "lang": "en",
+      "text": "A man in a blue shirt enters and explores an underground chamber, finds his phone on the ground, then slides down its slope.",
+      "frame_times": [
+        8.5333333125,
+        9.3999999375,
+        10.2666665625,
+        11.1333331875,
+        11.9999998125,
+        12.866666437500001,
+        13.733333062500002,
+        14.5999996875
+      ],
+      "raw_text": "A man in a blue shirt enters and explores an underground chamber, finds his phone on the ground, then slides down its slope."
+    }
+  ],
+  "elapsed_sec": 6.146505832672119
+}

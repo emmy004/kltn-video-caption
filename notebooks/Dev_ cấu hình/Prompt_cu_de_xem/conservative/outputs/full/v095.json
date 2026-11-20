@@ -1,0 +1,144 @@
+{
+  "video_id": "v095",
+  "variant": "full",
+  "caption": "Một ngày đen đuổi của ông đội tôi. Chúng tôi cố gắng ăn lạp xường và sữa chua cho bữa sáng, nhưng nó lại thành ra như thế này. Được rồi, ông đừng tức giận nữa, uống chút nước đi, tức giận hại sức khỏe.",
+  "hashtags": [
+    "#lapxuong",
+    "#suachua",
+    "#denduoi",
+    "#buasang",
+    "#tucgian",
+    "#uongnuoc",
+    "#lautrannha",
+    "#suatruockhidingu"
+  ],
+  "srt_errors": [],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 4.4759124087591236,
+      "kind": "speech",
+      "text": "Một ngày đen đuổi của ông đội tôi. Tôi và ông muốn ăn một chút lạp xường và uống sữa"
+    },
+    {
+      "start": 4.4759124087591236,
+      "end": 7.3,
+      "kind": "speech",
+      "text": "chua vào bữa sáng, nhưng nó lại thành ra như thế này."
+    },
+    {
+      "start": 7.3,
+      "end": 9.0,
+      "kind": "scene",
+      "text": "[Người đàn ông mặc áo xanh đang gõ đũa vào hộp sữa chua rỗng tại bàn ăn]"
+    },
+    {
+      "start": 9.0,
+      "end": 10.7,
+      "kind": "speech",
+      "text": "Người đàn ông mặc áo xanh đang cầm vật trắng thì nó bắn lên mặt anh ta."
+    },
+    {
+      "start": 10.7,
+      "end": 12.9,
+      "kind": "scene",
+      "text": "[Người đàn ông đang cầm và nuốt chất bọt trắng đục]"
+    },
+    {
+      "start": 12.9,
+      "end": 17.1,
+      "kind": "speech",
+      "text": "Được rồi, anh đừng tức giận nữa, uống chút nước đi, tức giận hại sức khỏe."
+    },
+    {
+      "start": 17.1,
+      "end": 19.773913043478263,
+      "kind": "scene",
+      "text": "[Người đàn ông mở lon nước ngọt trong phòng tắm, và văn bản xuất hiện hỏi 'Gin mit"
+    },
+    {
+      "start": 19.773913043478263,
+      "end": 20.1,
+      "kind": "scene",
+      "text": "not hat?']"
+    },
+    {
+      "start": 20.1,
+      "end": 24.9,
+      "kind": "speech",
+      "text": "Hôm nay tao nhất định phải uống được mày. Ôi trời ơi. Uống được rồi đó."
+    },
+    {
+      "start": 24.9,
+      "end": 25.93820224719101,
+      "kind": "scene",
+      "text": "[Người đàn ông uống nước từ vòi sen trong phòng tắm, nhìn hình ảnh gấu trúc trên màn"
+    },
+    {
+      "start": 25.93820224719101,
+      "end": 26.0,
+      "kind": "scene",
+      "text": "hình]"
+    },
+    {
+      "start": 26.0,
+      "end": 28.2,
+      "kind": "speech",
+      "text": "Lát nữa lại phải lau trận nhà rồi."
+    },
+    {
+      "start": 28.2,
+      "end": 29.0019801980198,
+      "kind": "scene",
+      "text": "[Căn phòng có vết nước trên trần nhà, ghi 'Tanh Cung Cuang Den Dau' và sau đó cắt"
+    },
+    {
+      "start": 29.0019801980198,
+      "end": 29.2,
+      "kind": "scene",
+      "text": "sang ai đó cầm giấy]"
+    },
+    {
+      "start": 29.2,
+      "end": 31.3,
+      "kind": "speech",
+      "text": "Cuối ngày uống chút sữa trước khi đi ngủ."
+    },
+    {
+      "start": 31.3,
+      "end": 33.36028368794326,
+      "kind": "scene",
+      "text": "[Người đàn ông lớn tuổi ngồi trên giường, ho và hít thở từ máy phun sương trong khi"
+    },
+    {
+      "start": 33.36028368794326,
+      "end": 34.8,
+      "kind": "scene",
+      "text": "bong bóng văn bản với 'Ah' xuất hiện phía trên đầu anh ta]"
+    },
+    {
+      "start": 34.8,
+      "end": 40.29882352941176,
+      "kind": "speech",
+      "text": "Cảm thấy cả ngày hôm nay mọi thứ đều muốn quay lưng với mình vậy, hơi quá trớn vừa"
+    },
+    {
+      "start": 40.29882352941176,
+      "end": 40.5,
+      "kind": "speech",
+      "text": "đó."
+    },
+    {
+      "start": 40.5,
+      "end": 41.57419325806452,
+      "kind": "scene",
+      "text": "[Người đàn ông đang cầm thú nhồi bông màu trắng với kính râm đen và son môi, ngồi"
+    },
+    {
+      "start": 41.57419325806452,
+      "end": 41.733333,
+      "kind": "scene",
+      "text": "trên giường]"
+    }
+  ]
+}

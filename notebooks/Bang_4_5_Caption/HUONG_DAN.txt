@@ -1,0 +1,9 @@
+﻿BẢNG CAPTION C1/C2/C3
+Kaggle: GPU T4, Internet On, HF_TOKEN.
+Input: kltn-data, kltn-annotations (4 CSV), checkpoint bảng 4.1 (ZIP hoặc thư mục).
+Chạy thiết lập rồi lần lượt 8 đợt 20 video. Tải caption_ablation_checkpoint.zip sau mỗi đợt.
+Phiên mới thêm checkpoint này vào Input, chạy thiết lập và đợt dở.
+Chỉ sinh caption cấp video: không hiệu chỉnh phụ đề, không gate, không đánh giá SRT.
+Sau đủ 160 video, cài môi trường đánh giá riêng rồi chấm điểm và tải bang_4_5_caption_ket_qua.zip.
+So C1/C2/C3 trên cùng 112 video có lời; C2/C3 có thêm số liệu 48 không lời và tổng 160.
+Chưa chạy mô hình thật trên Kaggle; đã kiểm tra cú pháp và luồng giả lập cục bộ.

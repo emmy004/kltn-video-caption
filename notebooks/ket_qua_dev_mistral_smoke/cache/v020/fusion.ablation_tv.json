@@ -1,0 +1,62 @@
+{
+  "variant": "ablation_tv",
+  "segments": [
+    {
+      "segment_idx": 0,
+      "subtitle_segment": "Hôm nay mình chia sẻ một món thịt rất là ngon luôn. Còn ngon hơn cả nem nướng mà mình không cần phải nướng. Kết hợp thêm rau cải, mình cuốn bánh tráng.",
+      "corrections": [],
+      "needed": null,
+      "parse_ok": true,
+      "subtitle_raw": "Hôm nay mình chia sẻ một món thịt rất là ngon luôn. Còn ngon hơn cả nem nướng mà mình không cần phải nướng. Kết hợp thêm rau cải, mình cuốn bánh tráng.",
+      "llm_corrections": [],
+      "fallback": false,
+      "deleted_words": 0,
+      "inserted_words": 0
+    },
+    {
+      "segment_idx": 1,
+      "subtitle_segment": "Mà thơm phức, thịt thì mềm, không bị khô cứng. Bây giờ mời các bạn cùng xem video luôn.",
+      "corrections": [],
+      "needed": null,
+      "parse_ok": true,
+      "subtitle_raw": "Mà thơm phức, thịt thì mềm, không bị khô cứng. Bây giờ mời các bạn cùng xem video luôn.",
+      "llm_corrections": [],
+      "fallback": false,
+      "deleted_words": 0,
+      "inserted_words": 0
+    }
+  ],
+  "gate": [],
+  "video": {
+    "caption": "Thưởng thức món thịt ngon tuyệt vời, không cần nướng! Ăn kèm rau cải và bánh tráng để tăng hương vị. Hãy xem video để biết cách làm.",
+    "hashtags": [
+      "#thitngon",
+      "#nemnuong",
+      "#raucai",
+      "#banhtrang"
+    ],
+    "parse_ok": true,
+    "caption_raw": "Thưởng thức món thịt ngon tuyệt vời, không cần nướng! Ăn kèm rau cải và bánh tráng để tăng hương vị. Hãy xem video để biết cách làm.",
+    "hashtags_raw": [
+      "#thitngon",
+      "#nemnuong",
+      "#raucai",
+      "#banhtrang",
+      "#monngonviet"
+    ],
+    "skipped": false,
+    "hashtags_dropped": [
+      "#monngonviet"
+    ]
+  },
+  "llm_retries": 0,
+  "elapsed_sec": 27.759807348251343,
+  "llm_stats": {
+    "calls": 3,
+    "prompt_tokens": 3882,
+    "new_tokens": 169,
+    "gen_sec": 27.7,
+    "tokens_per_sec": 6.1,
+    "hit_max_new_tokens": 0
+  }
+}

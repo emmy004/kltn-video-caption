@@ -1,0 +1,32 @@
+{
+  "video_id": "v141",
+  "variant": "full",
+  "caption": "Thưởng thức nhiều món ngon tại bàn ăn: thịt, rau củ và hải sản được gói trong giấy trắng và nhúng trong sốt cam.",
+  "hashtags": [
+    "#monngon",
+    "#thit",
+    "#rau",
+    "#cam"
+  ],
+  "srt_errors": [],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 7.416563658838072,
+      "kind": "scene",
+      "text": "[Bàn với nhiều món ăn, bao gồm thịt và rau củ]"
+    },
+    {
+      "start": 7.416563658838072,
+      "end": 10.089199211572511,
+      "kind": "scene",
+      "text": "[Người gói thực phẩm trong giấy trắng tại bàn ăn]"
+    },
+    {
+      "start": 10.089199211572511,
+      "end": 15.000167,
+      "kind": "scene",
+      "text": "[Tay nhúng gói rau trắng trong nước sốt cam]"
+    }
+  ]
+}

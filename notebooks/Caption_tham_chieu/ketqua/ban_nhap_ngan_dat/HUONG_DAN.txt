@@ -1,0 +1,6 @@
+﻿PHẦN ĐẠT — BẢN CAPTION NGẮN
+100 video, mỗi video 2 phương án, mỗi caption 1 câu.
+Duyệt trên caption_dat_draft_100.csv hoặc 5 CSV batch, không sửa đồng thời cả hai bộ.
+Xem đầy đủ video, sửa nếu cần; sau khi duyệt điền reviewer, reviewed=1 và caption_source=AI_assisted_human_review.
+Lưu CSV UTF-8. Bản này chưa duyệt âm thanh/video đầy đủ.
+Các file gốc và phần Long giữ nguyên.

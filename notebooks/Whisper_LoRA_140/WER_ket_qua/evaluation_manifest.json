@@ -1,0 +1,21 @@
+{
+  "reference_sha256": "c66912614ed9f63f356d1b5fa0ac7f7f856a7b3d2a2d849799e29d3f5505b79c",
+  "checkpoint_sha256": "7dbe8ed9ee64badfdfc40d14efc266edf724a76d763b8e5a237c99e06f755370",
+  "checkpoint_identity_hash": "a462e12bd752b4bfda884ef9b55408ec9456d637fb2faf74969708d87beec088",
+  "jiwer_version": "4.0.0",
+  "bootstrap": {
+    "replicates": 5000,
+    "seed": 42,
+    "stratified_by": "topic"
+  },
+  "fillers": [
+    "hmm",
+    "uh",
+    "um",
+    "à",
+    "ơ",
+    "ờ",
+    "ừ",
+    "ừm"
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "video_id": "v195",
+  "variant": "full",
+  "caption": "Khám phá sức mạnh của thiết kế đồ họa kỹ thuật số: tạo ra và thao tác với hình dạng, màu sắc và vật thể 3D.",
+  "hashtags": [
+    "#thietkethietkedohoa",
+    "#graphicdesign"
+  ],
+  "srt_errors": [],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 5.7294170004450375,
+      "kind": "scene",
+      "text": "[Con trỏ di chuyển trên màn hình máy tính, tạo và thao tác với các hình dạng trong"
+    },
+    {
+      "start": 5.7294170004450375,
+      "end": 7.476190476190476,
+      "kind": "scene",
+      "text": "phần mềm thiết kế đồ họa]"
+    },
+    {
+      "start": 7.476190476190476,
+      "end": 14.952380952380953,
+      "kind": "scene",
+      "text": "[Chương trình máy tính đang tạo ra một tam giác từ hình vuông]"
+    },
+    {
+      "start": 14.952380952380953,
+      "end": 22.42857142857143,
+      "kind": "scene",
+      "text": "[Chương trình máy tính tạo ra một tam giác màu tím trên giấy trắng]"
+    },
+    {
+      "start": 22.42857142857143,
+      "end": 29.904761904761905,
+      "kind": "scene",
+      "text": "[Chương trình máy tính tạo ra một tam giác màu tím trên giấy trắng]"
+    },
+    {
+      "start": 29.904761904761905,
+      "end": 37.38095238095238,
+      "kind": "scene",
+      "text": "[Chương trình máy tính tạo ra mô hình 3D của tam giác giấy trắng]"
+    },
+    {
+      "start": 37.38095238095238,
+      "end": 44.85714285714286,
+      "kind": "scene",
+      "text": "[Chương trình máy tính tạo ra hình dạng máy bay giấy trắng trên màn hình]"
+    },
+    {
+      "start": 44.85714285714286,
+      "end": 52.333333333333336,
+      "kind": "scene",
+      "text": "[Chương trình máy tính tạo ra hình dạng máy bay giấy trắng trên màn hình]"
+    },
+    {
+      "start": 52.333333333333336,
+      "end": 56.458333,
+      "kind": "scene",
+      "text": "[Bướm màu sắc trên nền xám]"
+    }
+  ]
+}

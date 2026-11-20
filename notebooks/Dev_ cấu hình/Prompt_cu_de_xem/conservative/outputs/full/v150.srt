@@ -1,0 +1,55 @@
+1
+00:00:00,000 --> 00:00:04,905
+[Người đang chuẩn bị món mì cay với trứng và hải sản, cho nước vào nồi áp suất điện]
+
+2
+00:00:04,905 --> 00:00:08,609
+[Người đổ nước vào nồi, đậy nắp và điều chỉnh nhiệt độ trên bếp điện]
+
+3
+00:00:08,609 --> 00:00:11,578
+[Người mở nắp nồi áp suất điện màu trắng, lộ nước sôi bên trong]
+
+4
+00:00:11,578 --> 00:00:16,984
+[Thêm vật trắng vào nước sôi bằng đũa và đậy nắp nồi điện]
+
+5
+00:00:16,984 --> 00:00:19,486
+[Người mở nắp nồi nước sôi và đổ mì vào]
+
+6
+00:00:19,486 --> 00:00:24,892
+[Người đổ mì đã nấu vào nồi và thêm nước sốt, rau thơm và rau củ]
+
+7
+00:00:24,892 --> 00:00:29,229
+[Thêm bột đỏ và hải sản vào mì đang sôi]
+
+8
+00:00:29,229 --> 00:00:33,567
+[Người đang khuấy nồi canh đỏ cay với mì bằng đũa]
+
+9
+00:00:33,567 --> 00:00:37,070
+[Người mở nắp nồi chứa mì cay và trứng, sau đó khuấy với đũa]
+
+10
+00:00:37,070 --> 00:00:41,642
+[Mì xào cay với trứng và rau củ đang được khuấy đều]
+
+11
+00:00:41,642 --> 00:00:45,445
+[Người dùng đũa lấy mì từ nồi và cho vào bát, cả hai đều có màu cam sáng]
+
+12
+00:00:45,445 --> 00:00:48,415
+[Người dùng đũa khuấy mì cay trong nồi]
+
+13
+00:00:48,415 --> 00:00:51,827
+[Nồi áp suất trắng với số điện thoại và địa chỉ trang web của Việt Nam hiển thị phía
+
+14
+00:00:51,827 --> 00:00:52,152
+trên nó]

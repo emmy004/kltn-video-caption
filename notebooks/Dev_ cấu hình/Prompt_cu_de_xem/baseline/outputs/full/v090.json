@@ -1,0 +1,53 @@
+{
+  "video_id": "v090",
+  "variant": "full",
+  "caption": "Hoa điền trốt - loài hoa kiên cường, nở rộ suốt nhiều thập kỷ. Từ đời bà ngoại đến đời mình, rồi đến đời con gái. Một truyền thống đẹp đẽ được giữ gìn qua thời gian.",
+  "hashtags": [
+    "#hoadientrot"
+  ],
+  "srt_errors": [],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 4.769,
+      "kind": "speech",
+      "text": "Đây là hoa điền trốt, loài hoa có tuổi thọ bền bỉ đến mức gần như là bất tử."
+    },
+    {
+      "start": 4.769,
+      "end": 9.72625,
+      "kind": "speech",
+      "text": "Nhờ bộ rễ cắm sâu, lan rộng dưới lòng đất và bắt chấp cái lạnh âm 20 độ vào mùa"
+    },
+    {
+      "start": 9.72625,
+      "end": 10.04,
+      "kind": "speech",
+      "text": "đông."
+    },
+    {
+      "start": 10.04,
+      "end": 15.041818181818181,
+      "kind": "speech",
+      "text": "Cứ đến hè là cây lại bần tỉnh, nở rực rỡ cả tháng không tàn, điều đặn suốt hàng chục"
+    },
+    {
+      "start": 15.041818181818181,
+      "end": 15.28,
+      "kind": "speech",
+      "text": "năm."
+    },
+    {
+      "start": 15.28,
+      "end": 20.10238119642857,
+      "kind": "speech",
+      "text": "Khóm hoa này từ đời bà ngoại mình trồng, giờ tới lượt mình chăm để sau này con gái"
+    },
+    {
+      "start": 20.10238119642857,
+      "end": 21.866667,
+      "kind": "speech",
+      "text": "lớn lên lại thay mẹ ngắm tiếp."
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "results": [
+    {
+      "segment_idx": 0,
+      "lang": "en",
+      "text": "A camera pans over a table with various dishes, including meat and vegetables.",
+      "frame_times": [
+        0.4635352286773795,
+        1.3906056860321385,
+        2.3176761433868975,
+        3.2447466007416566,
+        4.171817058096416,
+        5.098887515451175,
+        6.025957972805934,
+        6.953028430160693
+      ],
+      "raw_text": "A camera pans over a table with various dishes, including meat and vegetables."
+    },
+    {
+      "segment_idx": 1,
+      "lang": "en",
+      "text": "A person is wrapping a piece of food, possibly meat or seafood, in a white paper wrapper while sitting at what appears to be a kitchen table.",
+      "frame_times": [
+        7.583603380883974,
+        7.917682824975779,
+        8.251762269067584,
+        8.58584171315939,
+        8.919921157251194,
+        9.254000601342998,
+        9.588080045434804,
+        9.922159489526608
+      ],
+      "raw_text": "A person is wrapping a piece of food, possibly meat or seafood, in a white paper wrapper while sitting at what appears to be a kitchen table."
+    },
+    {
+      "segment_idx": 2,
+      "lang": "en",
+      "text": "A hand dips a white, translucent wrapper filled with vegetables into an orange sauce.",
+      "frame_times": [
+        10.396134698349229,
+        11.010005671902665,
+        11.623876645456102,
+        12.237747619009538,
+        12.851618592562973,
+        13.46548956611641,
+        14.079360539669846,
+        14.693231513223282
+      ],
+      "raw_text": "A hand dips a white, translucent wrapper filled with vegetables into an orange sauce."
+    }
+  ],
+  "elapsed_sec": 9.136267185211182
+}

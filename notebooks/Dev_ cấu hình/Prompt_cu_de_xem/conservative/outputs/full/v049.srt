@@ -1,0 +1,19 @@
+1
+00:00:00,000 --> 00:00:03,269
+Khách sạn giá chỉ 1 đô la một đêm, chưa đến 30.000 đồng ở châu Phi.
+
+2
+00:00:03,269 --> 00:00:07,270
+Khách sạn này chỉ có thể cho thuê được vào ban đêm, còn ban ngày thì không khác gì
+
+3
+00:00:07,270 --> 00:00:08,100
+một cái lọ thiêu.
+
+4
+00:00:08,100 --> 00:00:11,952
+Cổng ra vào chỉ có một cái lỗ nhỏ đủ cho một người chui lọt vào bên trong, không
+
+5
+00:00:11,952 --> 00:00:15,033
+gian đủ cho hai người nằm và cũng được trang bị gối và chăn mền.

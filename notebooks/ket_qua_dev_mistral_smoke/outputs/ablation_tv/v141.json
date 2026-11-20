@@ -1,0 +1,37 @@
+{
+  "video_id": "v141",
+  "variant": "ablation_tv",
+  "caption": "Thưởng thức bữa tối ngon lành với nhiều món ăn đa dạng, bao gồm thịt và rau củ. Hãy thử món cuốn rau củ hấp dẫn trong sốt cam!",
+  "hashtags": [
+    "#raucu",
+    "#thit",
+    "#orangesauce"
+  ],
+  "srt_errors": [],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 7.416563658838072,
+      "kind": "scene",
+      "text": "[Camera quét qua bàn với nhiều món ăn, bao gồm thịt và rau củ]"
+    },
+    {
+      "start": 7.416563658838072,
+      "end": 9.213293442188956,
+      "kind": "scene",
+      "text": "[Người đang gói thức ăn, có thể là thịt hoặc hải sản, trong giấy trắng trong khi"
+    },
+    {
+      "start": 9.213293442188956,
+      "end": 10.089199211572511,
+      "kind": "scene",
+      "text": "ngồi tại bàn trông giống như ở nhà bếp]"
+    },
+    {
+      "start": 10.089199211572511,
+      "end": 15.000167,
+      "kind": "scene",
+      "text": "[Một bàn tay nhúng một lớp bọc trắng, trong suốt chứa rau củ vào nước sốt cam]"
+    }
+  ]
+}

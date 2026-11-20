@@ -1,0 +1,42 @@
+{
+  "video_id": "v049",
+  "variant": "full",
+  "caption": "Khám phá khách sạn độc đáo giá chỉ 1 đô la một đêm ở Châu Phi: một cái hang nhỏ chỉ cho thuê vào ban đêm, nhưng đủ chỗ cho hai người nằm và thậm chí còn có gối và chăn mền!",
+  "hashtags": [
+    "#khachsan",
+    "#chauphi"
+  ],
+  "srt_errors": [],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 3.2692771084337346,
+      "kind": "speech",
+      "text": "Khách sạn giá chỉ 1 đô la một đêm, chưa đến 30.000 đồng ở châu Phi."
+    },
+    {
+      "start": 3.2692771084337346,
+      "end": 7.270481927710843,
+      "kind": "speech",
+      "text": "Khách sạn này chỉ có thể cho thuê được vào ban đêm, còn ban ngày thì không khác gì"
+    },
+    {
+      "start": 7.270481927710843,
+      "end": 8.1,
+      "kind": "speech",
+      "text": "một cái lọ thiêu."
+    },
+    {
+      "start": 8.1,
+      "end": 11.951851666666666,
+      "kind": "speech",
+      "text": "Cổng ra vào chỉ có một cái lỗ nhỏ đủ cho một người chui lọt vào bên trong, không"
+    },
+    {
+      "start": 11.951851666666666,
+      "end": 15.033333,
+      "kind": "speech",
+      "text": "gian đủ cho hai người nằm và cũng được trang bị gối và chăn mền."
+    }
+  ]
+}

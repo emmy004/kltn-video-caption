@@ -1,0 +1,70 @@
+{
+  "variant": "ablation_tv",
+  "segments": [
+    {
+      "segment_idx": 0,
+      "subtitle_segment": "Khách sạn giá chỉ 1 đô la một đêm, chưa đến 30.000 đồng ở châu Phi. Khách sạn này chỉ có thể cho thuê vào ban đêm, còn ban ngày thì không khác gì một cái lọ thiêu.",
+      "corrections": [
+        {
+          "original": "chứ",
+          "corrected": "còn"
+        }
+      ],
+      "needed": null,
+      "parse_ok": true,
+      "subtitle_raw": "Khách sạn giá chỉ 1 đô la một đêm, chưa đến 30.000 đồng ở châu Phi. Khách sạn này chỉ có thể cho thuê vào ban đêm, còn ban ngày thì không khác gì một cái lọ thiêu.",
+      "llm_corrections": [],
+      "fallback": false,
+      "deleted_words": 1,
+      "inserted_words": 0
+    },
+    {
+      "segment_idx": 1,
+      "subtitle_segment": "Cổng ra vào chỉ có một cái lỗ nhỏ đủ để một người chui lọt vào bên trong. Không gian đủ cho hai người nằm và cũng được trang bị gối và chăn mền.",
+      "corrections": [
+        {
+          "original": "bé tí",
+          "corrected": "nhỏ"
+        }
+      ],
+      "needed": null,
+      "parse_ok": true,
+      "subtitle_raw": "Cổng ra vào chỉ có một cái lỗ nhỏ đủ để một người chui lọt vào bên trong. Không gian đủ cho hai người nằm và cũng được trang bị gối và chăn mền.",
+      "llm_corrections": [],
+      "fallback": false,
+      "deleted_words": 1,
+      "inserted_words": 0
+    }
+  ],
+  "gate": [],
+  "video": {
+    "caption": "Khám phá khách sạn độc đáo chỉ 1 đô la một đêm ở Châu Phi: một căn phòng nhỏ dưới lòng đất với lối vào hạn chế, nhưng đầy đủ tiện nghi cơ bản.",
+    "hashtags": [
+      "#khachsan",
+      "#chauphi"
+    ],
+    "parse_ok": true,
+    "caption_raw": "Khám phá khách sạn độc đáo chỉ 1 đô la một đêm ở Châu Phi: một căn phòng nhỏ dưới lòng đất với lối vào hạn chế, nhưng đầy đủ tiện nghi cơ bản.",
+    "hashtags_raw": [
+      "#khachsan",
+      "#chauphi",
+      "#docdao",
+      "#duanghia"
+    ],
+    "skipped": false,
+    "hashtags_dropped": [
+      "#docdao",
+      "#duanghia"
+    ]
+  },
+  "llm_retries": 0,
+  "elapsed_sec": 16.85430335998535,
+  "llm_stats": {
+    "calls": 3,
+    "prompt_tokens": 3954,
+    "new_tokens": 195,
+    "gen_sec": 16.8,
+    "tokens_per_sec": 11.58,
+    "hit_max_new_tokens": 0
+  }
+}

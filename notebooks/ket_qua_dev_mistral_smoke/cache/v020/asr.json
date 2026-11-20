@@ -1,0 +1,283 @@
+{
+  "results": [
+    {
+      "segment_idx": 0,
+      "raw_text": "Hôm nay mình chia sẻ một món thịt rất là ngon luôn Còn ngon hơn cả nem nướng mà mình không cần phải nướng Kết hợp thêm rau cải, mình cuốn bánh tráng",
+      "norm_text": "Hôm nay mình chia sẻ một món thịt rất là ngon luôn Còn ngon hơn cả nem nướng mà mình không cần phải nướng Kết hợp thêm rau cải, mình cuốn bánh tráng",
+      "no_speech_prob": 0.06531158834695816,
+      "words": [
+        {
+          "start": 0.0,
+          "end": 0.0,
+          "text": "Hôm"
+        },
+        {
+          "start": 0.0,
+          "end": 0.14,
+          "text": "nay"
+        },
+        {
+          "start": 0.14,
+          "end": 0.44,
+          "text": "mình"
+        },
+        {
+          "start": 0.44,
+          "end": 0.8,
+          "text": "chia"
+        },
+        {
+          "start": 0.8,
+          "end": 1.16,
+          "text": "sẻ"
+        },
+        {
+          "start": 1.16,
+          "end": 1.3,
+          "text": "một"
+        },
+        {
+          "start": 1.3,
+          "end": 1.52,
+          "text": "món"
+        },
+        {
+          "start": 1.52,
+          "end": 2.0,
+          "text": "thịt"
+        },
+        {
+          "start": 2.0,
+          "end": 2.12,
+          "text": "rất"
+        },
+        {
+          "start": 2.12,
+          "end": 2.26,
+          "text": "là"
+        },
+        {
+          "start": 2.26,
+          "end": 2.64,
+          "text": "ngon"
+        },
+        {
+          "start": 2.64,
+          "end": 2.82,
+          "text": "luôn"
+        },
+        {
+          "start": 2.82,
+          "end": 3.3,
+          "text": "Còn"
+        },
+        {
+          "start": 3.3,
+          "end": 3.58,
+          "text": "ngon"
+        },
+        {
+          "start": 3.58,
+          "end": 3.72,
+          "text": "hơn"
+        },
+        {
+          "start": 3.72,
+          "end": 3.94,
+          "text": "cả"
+        },
+        {
+          "start": 3.94,
+          "end": 4.12,
+          "text": "nem"
+        },
+        {
+          "start": 4.12,
+          "end": 4.56,
+          "text": "nướng"
+        },
+        {
+          "start": 4.56,
+          "end": 4.68,
+          "text": "mà"
+        },
+        {
+          "start": 4.68,
+          "end": 4.86,
+          "text": "mình"
+        },
+        {
+          "start": 4.86,
+          "end": 4.98,
+          "text": "không"
+        },
+        {
+          "start": 4.98,
+          "end": 5.18,
+          "text": "cần"
+        },
+        {
+          "start": 5.18,
+          "end": 5.46,
+          "text": "phải"
+        },
+        {
+          "start": 5.46,
+          "end": 5.96,
+          "text": "nướng"
+        },
+        {
+          "start": 5.96,
+          "end": 6.64,
+          "text": "Kết"
+        },
+        {
+          "start": 6.64,
+          "end": 6.94,
+          "text": "hợp"
+        },
+        {
+          "start": 6.94,
+          "end": 7.12,
+          "text": "thêm"
+        },
+        {
+          "start": 7.12,
+          "end": 7.4,
+          "text": "rau"
+        },
+        {
+          "start": 7.4,
+          "end": 7.74,
+          "text": "cải,"
+        },
+        {
+          "start": 7.78,
+          "end": 8.1,
+          "text": "mình"
+        },
+        {
+          "start": 8.1,
+          "end": 8.44,
+          "text": "cuốn"
+        },
+        {
+          "start": 8.44,
+          "end": 8.66,
+          "text": "bánh"
+        },
+        {
+          "start": 8.66,
+          "end": 9.08,
+          "text": "tráng"
+        }
+      ],
+      "dropped_hallucinations": []
+    },
+    {
+      "segment_idx": 1,
+      "raw_text": "Mà thơm phức, thịt thì mềm, không bị khô cứng Bây giờ mời các bạn cùng xem video luôn",
+      "norm_text": "Mà thơm phức, thịt thì mềm, không bị khô cứng Bây giờ mời các bạn cùng xem video luôn",
+      "no_speech_prob": 0.06531158834695816,
+      "words": [
+        {
+          "start": 9.08,
+          "end": 9.76,
+          "text": "Mà"
+        },
+        {
+          "start": 9.76,
+          "end": 9.98,
+          "text": "thơm"
+        },
+        {
+          "start": 9.98,
+          "end": 10.34,
+          "text": "phức,"
+        },
+        {
+          "start": 10.36,
+          "end": 10.8,
+          "text": "thịt"
+        },
+        {
+          "start": 10.8,
+          "end": 10.88,
+          "text": "thì"
+        },
+        {
+          "start": 10.88,
+          "end": 11.44,
+          "text": "mềm,"
+        },
+        {
+          "start": 11.44,
+          "end": 11.6,
+          "text": "không"
+        },
+        {
+          "start": 11.6,
+          "end": 11.84,
+          "text": "bị"
+        },
+        {
+          "start": 11.84,
+          "end": 12.24,
+          "text": "khô"
+        },
+        {
+          "start": 12.24,
+          "end": 12.58,
+          "text": "cứng"
+        },
+        {
+          "start": 12.58,
+          "end": 12.9,
+          "text": "Bây"
+        },
+        {
+          "start": 12.9,
+          "end": 13.0,
+          "text": "giờ"
+        },
+        {
+          "start": 13.0,
+          "end": 13.24,
+          "text": "mời"
+        },
+        {
+          "start": 13.24,
+          "end": 13.3,
+          "text": "các"
+        },
+        {
+          "start": 13.3,
+          "end": 13.52,
+          "text": "bạn"
+        },
+        {
+          "start": 13.52,
+          "end": 13.72,
+          "text": "cùng"
+        },
+        {
+          "start": 13.72,
+          "end": 14.1,
+          "text": "xem"
+        },
+        {
+          "start": 14.1,
+          "end": 14.36,
+          "text": "video"
+        },
+        {
+          "start": 14.36,
+          "end": 14.7,
+          "text": "luôn"
+        }
+      ],
+      "dropped_hallucinations": []
+    }
+  ],
+  "elapsed_sec": 34.8317506313324
+}

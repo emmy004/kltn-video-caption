@@ -1,0 +1,49 @@
+{
+  "video_id": "v165",
+  "variant": "full",
+  "caption": "Người phụ nữ bị đàn vịt trắng tấn công khi nằm trên ghế gỗ.",
+  "hashtags": [
+    "#nguoiphunu",
+    "#vittrang",
+    "#ghego"
+  ],
+  "srt_errors": [],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 1.9,
+      "kind": "speech",
+      "text": "Người phụ nữ nằm trên ghế gỗ với những con vịt trắng xung quanh."
+    },
+    {
+      "start": 1.9,
+      "end": 8.8466666,
+      "kind": "scene",
+      "text": "[Người phụ nữ nằm trên ghế dài với những con vịt trắng xung quanh]"
+    },
+    {
+      "start": 8.8466666,
+      "end": 15.793333200000001,
+      "kind": "scene",
+      "text": "[Người phụ nữ nằm trên ghế gỗ, những con vịt trắng mổ vào chân và bụng cô ấy]"
+    },
+    {
+      "start": 15.793333200000001,
+      "end": 22.7399998,
+      "kind": "scene",
+      "text": "[Người phụ nữ nằm trên ghế dài với những con vịt trắng xung quanh]"
+    },
+    {
+      "start": 22.7399998,
+      "end": 29.6866664,
+      "kind": "scene",
+      "text": "[Người phụ nữ nằm trên nền gỗ với những con vịt trắng xung quanh]"
+    },
+    {
+      "start": 29.6866664,
+      "end": 36.633333,
+      "kind": "scene",
+      "text": "[Người phụ nữ nằm trên nền gỗ với những con vịt trắng xung quanh]"
+    }
+  ]
+}

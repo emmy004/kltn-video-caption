@@ -1,0 +1,74 @@
+{
+  "variant": "ablation_tv",
+  "segments": [
+    {
+      "segment_idx": 0,
+      "subtitle_segment": "Camera quét qua bàn với nhiều món ăn, bao gồm thịt và rau củ.",
+      "corrections": [],
+      "needed": true,
+      "parse_ok": true,
+      "subtitle_raw": "Camera quét qua bàn với nhiều món ăn, bao gồm thịt và rau củ.",
+      "llm_corrections": [],
+      "fallback": false,
+      "deleted_words": 0,
+      "inserted_words": 0
+    },
+    {
+      "segment_idx": 1,
+      "subtitle_segment": "Người đang gói thức ăn, có thể là thịt hoặc hải sản, trong giấy trắng trong khi ngồi tại bàn trông giống như ở nhà bếp.",
+      "corrections": [],
+      "needed": true,
+      "parse_ok": true,
+      "subtitle_raw": "Người đang gói thức ăn, có thể là thịt hoặc hải sản, trong giấy trắng trong khi ngồi tại bàn trông giống như ở nhà bếp.",
+      "llm_corrections": [],
+      "fallback": false,
+      "deleted_words": 0,
+      "inserted_words": 0
+    },
+    {
+      "segment_idx": 2,
+      "subtitle_segment": "Một bàn tay nhúng một lớp bọc trắng, trong suốt chứa rau củ vào nước sốt cam.",
+      "corrections": [],
+      "needed": true,
+      "parse_ok": true,
+      "subtitle_raw": "Một bàn tay nhúng một lớp bọc trắng, trong suốt chứa rau củ vào nước sốt cam.",
+      "llm_corrections": [],
+      "fallback": false,
+      "deleted_words": 0,
+      "inserted_words": 0
+    }
+  ],
+  "gate": [],
+  "video": {
+    "caption": "Thưởng thức bữa tối ngon lành với nhiều món ăn đa dạng, bao gồm thịt và rau củ. Hãy thử món cuốn rau củ hấp dẫn trong sốt cam!",
+    "hashtags": [
+      "#raucu",
+      "#thit",
+      "#orangesauce"
+    ],
+    "parse_ok": true,
+    "caption_raw": "Thưởng thức bữa tối ngon lành với nhiều món ăn đa dạng, bao gồm thịt và rau củ. Hãy thử món cuốn rau củ hấp dẫn trong sốt cam!",
+    "hashtags_raw": [
+      "#buaanngon",
+      "#monanngon",
+      "#raucu",
+      "#thit",
+      "#orangesauce"
+    ],
+    "skipped": false,
+    "hashtags_dropped": [
+      "#buaanngon",
+      "#monanngon"
+    ]
+  },
+  "llm_retries": 0,
+  "elapsed_sec": 14.734687566757202,
+  "llm_stats": {
+    "calls": 4,
+    "prompt_tokens": 1791,
+    "new_tokens": 191,
+    "gen_sec": 14.7,
+    "tokens_per_sec": 12.98,
+    "hit_max_new_tokens": 0
+  }
+}

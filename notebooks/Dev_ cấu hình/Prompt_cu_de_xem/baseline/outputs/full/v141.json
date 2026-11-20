@@ -1,0 +1,35 @@
+{
+  "video_id": "v141",
+  "variant": "full",
+  "caption": "Thưởng thức bữa tiệc buffet đa dạng với nhiều món thịt và rau củ. Hãy thử món cuốn rau củ hấp dẫn trong sốt cam!",
+  "hashtags": [
+    "#monngon"
+  ],
+  "srt_errors": [],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 7.416563658838072,
+      "kind": "scene",
+      "text": "[Máy quay quét qua bàn với nhiều món ăn khác nhau, bao gồm thịt và rau củ]"
+    },
+    {
+      "start": 7.416563658838072,
+      "end": 9.620799166247918,
+      "kind": "scene",
+      "text": "[Người đang gói thức ăn, có thể là thịt hoặc hải sản, trong giấy trắng trong khi"
+    },
+    {
+      "start": 9.620799166247918,
+      "end": 10.089199211572511,
+      "kind": "scene",
+      "text": "ngồi tại bàn bếp]"
+    },
+    {
+      "start": 10.089199211572511,
+      "end": 15.000167,
+      "kind": "scene",
+      "text": "[Một bàn tay nhúng một lớp bọc trắng, trong suốt chứa rau vào nước sốt cam]"
+    }
+  ]
+}

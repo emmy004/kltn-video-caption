@@ -1,0 +1,47 @@
+{
+  "video_id": "v167",
+  "variant": "full",
+  "caption": "Thư giãn trên bãi biển cùng bạn bè: nhảy múa, ngồi xuống, chơi đùa và trượt cát.",
+  "hashtags": [
+    "#beach"
+  ],
+  "srt_errors": [],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 4.852932162037036,
+      "kind": "scene",
+      "text": "[Người phụ nữ mặc áo xanh nhảy lên thảm trên bãi biển, sau đó ngồi xuống khi ai đó"
+    },
+    {
+      "start": 4.852932162037036,
+      "end": 6.39166675,
+      "kind": "scene",
+      "text": "điều chỉnh giày của cô ấy]"
+    },
+    {
+      "start": 6.39166675,
+      "end": 12.7833335,
+      "kind": "scene",
+      "text": "[Người đàn ông mặc áo đỏ và mũ giúp đỡ người phụ nữ tóc dài ngồi trên bãi biển]"
+    },
+    {
+      "start": 12.7833335,
+      "end": 18.815917848314605,
+      "kind": "scene",
+      "text": "[Người đàn ông đội mũ đen giữ và đùa giỡn với một phụ nữ không rõ danh tính trên bãi"
+    },
+    {
+      "start": 18.815917848314605,
+      "end": 19.17500025,
+      "kind": "scene",
+      "text": "biển]"
+    },
+    {
+      "start": 19.17500025,
+      "end": 25.566667,
+      "kind": "scene",
+      "text": "[Người đàn ông giúp người phụ nữ trượt xuống đồi cát trên ván trượt]"
+    }
+  ]
+}

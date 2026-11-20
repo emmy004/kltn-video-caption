@@ -1,0 +1,35 @@
+1
+00:00:00,000 --> 00:00:05,729
+[Con trỏ di chuyển trên màn hình máy tính, tạo và thao tác với các hình dạng trong
+
+2
+00:00:05,729 --> 00:00:07,476
+phần mềm thiết kế đồ họa]
+
+3
+00:00:07,476 --> 00:00:14,952
+[Chương trình máy tính tạo ra tam giác từ hình vuông]
+
+4
+00:00:14,952 --> 00:00:22,429
+[Chương trình máy tính tạo ra tam giác tím trên giấy trắng]
+
+5
+00:00:22,429 --> 00:00:29,905
+[Chương trình máy tính tạo ra tam giác tím trên giấy trắng]
+
+6
+00:00:29,905 --> 00:00:37,381
+[Chương trình máy tính tạo ra mô hình 3D của tam giác giấy trắng]
+
+7
+00:00:37,381 --> 00:00:44,857
+[Chương trình máy tính tạo ra hình dạng máy bay giấy trắng trên màn hình]
+
+8
+00:00:44,857 --> 00:00:52,333
+[Chương trình máy tính tạo ra hình dạng máy bay giấy trắng trên màn hình]
+
+9
+00:00:52,333 --> 00:00:56,458
+[Bướm nhiều màu trên nền xám]

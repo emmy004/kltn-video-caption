@@ -1,0 +1,29 @@
+{
+  "video_id": "v097",
+  "variant": "full",
+  "caption": "Thu hoạch rau xanh tươi từ vườn nhà bạn!",
+  "hashtags": [
+    "#rauxanh"
+  ],
+  "srt_errors": [],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 5.9,
+      "kind": "scene",
+      "text": "[Người phụ nữ thu hoạch rau xanh từ vườn của mình]"
+    },
+    {
+      "start": 5.9,
+      "end": 9.9,
+      "kind": "speech",
+      "text": "Nó non đâu đến đấy, chứ có phải dao giúp gì đâu."
+    },
+    {
+      "start": 9.9,
+      "end": 11.533333,
+      "kind": "scene",
+      "text": "[Người mặc áo sơ mi kẻ sọc và ủng xanh đang thu hoạch rau lá từ vườn]"
+    }
+  ]
+}

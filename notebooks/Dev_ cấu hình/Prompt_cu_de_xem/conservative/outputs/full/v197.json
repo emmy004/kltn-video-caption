@@ -1,0 +1,73 @@
+{
+  "video_id": "v197",
+  "variant": "full",
+  "caption": "Hướng dẫn gấp origami: cách tạo ra những con bướm đầy màu sắc bằng giấy origami.",
+  "hashtags": [
+    "#origami",
+    "#butterfly",
+    "#paperfolding"
+  ],
+  "srt_errors": [],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 7.5761904285714285,
+      "kind": "scene",
+      "text": "[Người gấp giấy thành bướm với các màu khác nhau trên khăn trải bàn trắng]"
+    },
+    {
+      "start": 7.5761904285714285,
+      "end": 14.386249240770464,
+      "kind": "scene",
+      "text": "[Người gấp giấy thành tam giác và sắp xếp các con bướm origami màu sắc khác nhau"
+    },
+    {
+      "start": 14.386249240770464,
+      "end": 15.152380857142857,
+      "kind": "scene",
+      "text": "trên bàn]"
+    },
+    {
+      "start": 15.152380857142857,
+      "end": 22.457993056122447,
+      "kind": "scene",
+      "text": "[Người gấp một con bướm origami màu xanh trên bàn với những con khác cùng màu gần"
+    },
+    {
+      "start": 22.457993056122447,
+      "end": 22.728571285714285,
+      "kind": "scene",
+      "text": "đó]"
+    },
+    {
+      "start": 22.728571285714285,
+      "end": 30.304761714285714,
+      "kind": "scene",
+      "text": "[Người gấp giấy thành bướm nhiều màu trên khăn trải bàn trắng]"
+    },
+    {
+      "start": 30.304761714285714,
+      "end": 37.4553234670947,
+      "kind": "scene",
+      "text": "[Người gấp một con bướm origami màu xanh trên bàn với nhiều con khác có màu sắc khác"
+    },
+    {
+      "start": 37.4553234670947,
+      "end": 37.88095214285714,
+      "kind": "scene",
+      "text": "nhau]"
+    },
+    {
+      "start": 37.88095214285714,
+      "end": 45.45714257142857,
+      "kind": "scene",
+      "text": "[Người gấp giấy thành bướm nhiều màu trên khăn trải bàn trắng]"
+    },
+    {
+      "start": 45.45714257142857,
+      "end": 53.033333,
+      "kind": "scene",
+      "text": "[Người gấp giấy thành bướm nhiều màu trên khăn trải bàn trắng]"
+    }
+  ]
+}

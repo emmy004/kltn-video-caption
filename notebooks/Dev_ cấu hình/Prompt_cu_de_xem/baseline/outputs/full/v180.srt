@@ -1,0 +1,19 @@
+1
+00:00:00,000 --> 00:00:03,000
+[Người lấy đồ uống ra khỏi túi nhựa và đổ vào cốc khác]
+
+2
+00:00:03,000 --> 00:00:03,755
+Một bàn tay cầm một lọ chất lỏng màu nâu trên bàn trắng, với biểu tượng cảm xúc dấu
+
+3
+00:00:03,755 --> 00:00:03,900
+hỏi bên cạnh nó.
+
+4
+00:00:03,900 --> 00:00:07,066
+[Người đổ đồ uống từ hộp nhựa lên bàn, khiến nó tràn ra và trộn lẫn với các vật
+
+5
+00:00:07,066 --> 00:00:07,267
+khác]

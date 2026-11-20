@@ -1,0 +1,19 @@
+{
+  "duration": 15.0,
+  "segments": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 9.08,
+      "type": "speech",
+      "is_gap": false
+    },
+    {
+      "idx": 1,
+      "start": 9.08,
+      "end": 15.0,
+      "type": "speech",
+      "is_gap": false
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+﻿BẢNG 4.2 — CHỈ TÍNH WER TỪ CACHE
+Kaggle: CPU, bật Internet để cài jiwer; không cần token.
+Add Input: kltn-data; kltn-annotations có ref_transcripts.csv; checkpoint bảng 4.1 (ZIP hoặc thư mục đã giải nén).
+Chạy tuần tự các ô, tải bang_4_2_ket_qua.zip sau khi xong.
+Không chạy mô hình. Chấm đúng 112 test có lời, 28/chủ đề.
+WER theo âm tiết; tổng lỗi chia tổng âm tiết. KTC 95% bootstrap video theo chủ đề.
+Cột ảo giác đếm log bộ lọc, chưa phải xác nhận thủ công. Tham chiếu cần được nghe duyệt.

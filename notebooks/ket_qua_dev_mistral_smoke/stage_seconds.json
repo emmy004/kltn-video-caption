@@ -1,0 +1,9 @@
+{
+  "check": 1.05,
+  "prep": 0.57,
+  "segment": 0.58,
+  "asr": 0.59,
+  "visual": 243.58,
+  "fusion": 228.72,
+  "export": 1.16
+}

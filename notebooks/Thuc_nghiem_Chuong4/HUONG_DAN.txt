@@ -1,0 +1,9 @@
+﻿Import notebook lên Kaggle; GPU T4, Internet On, Secret HF_TOKEN.
+Input bắt buộc: kltn-data và kltn-annotations (4 CSV).
+Input tùy chọn: bang_4_1_checkpoint_160.zip nếu muốn dùng lại ASR/phân đoạn có provenance khớp.
+Code và cấu hình dev đã nhúng, không cần GitHub token.
+Chạy ô thiết lập 1–5, rồi từng ô đợt 1–8; mỗi đợt 20 video. Tải chuong4_test_checkpoint.zip sau mỗi đợt.
+Phiên mới: thêm checkpoint test ZIP vào Input, chạy lại thiết lập, chạy đợt dở.
+Sau đủ 160 video chạy ô đánh giá và tải chuong4_test_ket_qua.zip.
+Các nhãn cảnh/cổng test chưa có thì bảng liên quan chưa tính; không tự suy ra nhãn.
+Notebook đã kiểm tra luồng bằng fixture cục bộ; chưa chạy mô hình thật trên Kaggle.

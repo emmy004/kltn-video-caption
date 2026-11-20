@@ -1,0 +1,90 @@
+{
+  "variant": "ablation_tv",
+  "segments": [
+    {
+      "segment_idx": 0,
+      "subtitle_segment": "Cảnh quan núi non ở Việt Nam với chữ 'Việt Nam' và 'Nam' xuất hiện trên màn hình.",
+      "corrections": [],
+      "needed": true,
+      "parse_ok": true,
+      "subtitle_raw": "Cảnh quan núi non ở Việt Nam với chữ 'Việt Nam' và 'Nam' xuất hiện trên màn hình.",
+      "llm_corrections": [],
+      "fallback": false,
+      "deleted_words": 0,
+      "inserted_words": 0
+    },
+    {
+      "segment_idx": 1,
+      "subtitle_segment": "Cảnh núi non với ánh nắng xuyên qua mây, chữ 'AM' và 'Việt Nam' xuất hiện trên màn hình.",
+      "corrections": [],
+      "needed": true,
+      "parse_ok": true,
+      "subtitle_raw": "Cảnh núi non với ánh nắng xuyên qua mây, chữ 'AM' và 'Việt Nam' xuất hiện trên màn hình.",
+      "llm_corrections": [],
+      "fallback": false,
+      "deleted_words": 0,
+      "inserted_words": 0
+    },
+    {
+      "segment_idx": 2,
+      "subtitle_segment": "Cảnh quay trên không của khu vực miền núi với sông, công trình và đền chùa.",
+      "corrections": [],
+      "needed": true,
+      "parse_ok": true,
+      "subtitle_raw": "Cảnh quay trên không của khu vực miền núi với sông, công trình và đền chùa.",
+      "llm_corrections": [],
+      "fallback": false,
+      "deleted_words": 0,
+      "inserted_words": 0
+    },
+    {
+      "segment_idx": 3,
+      "subtitle_segment": "Cảnh quay trên không của các phong cảnh khác nhau bao gồm núi non, bãi biển và một bức tượng trên đỉnh đồi.",
+      "corrections": [],
+      "needed": true,
+      "parse_ok": true,
+      "subtitle_raw": "Cảnh quay trên không của các phong cảnh khác nhau bao gồm núi non, bãi biển và một bức tượng trên đỉnh đồi.",
+      "llm_corrections": [],
+      "fallback": false,
+      "deleted_words": 0,
+      "inserted_words": 0
+    }
+  ],
+  "gate": [],
+  "video": {
+    "caption": "Khám phá vẻ đẹp thiên nhiên của Việt Nam: núi non, sông suối, đền chùa và những kỳ quan khác.",
+    "hashtags": [
+      "#vietnam",
+      "#vietnamnam",
+      "#mountains",
+      "#rivers",
+      "#temples",
+      "#statue"
+    ],
+    "parse_ok": true,
+    "caption_raw": "Khám phá vẻ đẹp thiên nhiên của Việt Nam: núi non, sông suối, đền chùa và những kỳ quan khác. #vietnam #vietnamnam #mountains #rivers #temples #beach #statue",
+    "hashtags_raw": [
+      "#vietnam",
+      "#vietnamnam",
+      "#mountains",
+      "#rivers",
+      "#temples",
+      "#beach",
+      "#statue"
+    ],
+    "skipped": false,
+    "hashtags_dropped": [
+      "#beach"
+    ]
+  },
+  "llm_retries": 0,
+  "elapsed_sec": 19.614816188812256,
+  "llm_stats": {
+    "calls": 5,
+    "prompt_tokens": 2188,
+    "new_tokens": 252,
+    "gen_sec": 19.6,
+    "tokens_per_sec": 12.86,
+    "hit_max_new_tokens": 0
+  }
+}

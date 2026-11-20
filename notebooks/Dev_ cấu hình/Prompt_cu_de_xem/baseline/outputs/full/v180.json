@@ -1,0 +1,39 @@
+{
+  "video_id": "v180",
+  "variant": "full",
+  "caption": "Cách pha chế đồ uống sáng tạo: đổ từ túi nhựa sang cốc, thêm chất lỏng màu nâu từ lọ, cẩn thận đổ lên bàn để trộn với các vật dụng khác.",
+  "hashtags": [],
+  "srt_errors": [],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 3.0,
+      "kind": "scene",
+      "text": "[Người lấy đồ uống ra khỏi túi nhựa và đổ vào cốc khác]"
+    },
+    {
+      "start": 3.0,
+      "end": 3.7545454545454544,
+      "kind": "speech",
+      "text": "Một bàn tay cầm một lọ chất lỏng màu nâu trên bàn trắng, với biểu tượng cảm xúc dấu"
+    },
+    {
+      "start": 3.7545454545454544,
+      "end": 3.9,
+      "kind": "speech",
+      "text": "hỏi bên cạnh nó."
+    },
+    {
+      "start": 3.9,
+      "end": 7.066270154761905,
+      "kind": "scene",
+      "text": "[Người đổ đồ uống từ hộp nhựa lên bàn, khiến nó tràn ra và trộn lẫn với các vật"
+    },
+    {
+      "start": 7.066270154761905,
+      "end": 7.266667,
+      "kind": "scene",
+      "text": "khác]"
+    }
+  ]
+}

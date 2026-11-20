@@ -1,0 +1,57 @@
+{
+  "video_id": "v165",
+  "variant": "full",
+  "caption": "Người phụ nữ bị đàn vịt trắng tấn công khi nằm trên ghế gỗ.",
+  "hashtags": [],
+  "srt_errors": [],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 1.4915887850467289,
+      "kind": "speech",
+      "text": "Một người phụ nữ nằm trên ghế gỗ với những con vịt trắng xung quanh đang mổ vào quần"
+    },
+    {
+      "start": 1.4915887850467289,
+      "end": 1.9,
+      "kind": "speech",
+      "text": "áo và cơ thể của cô ấy."
+    },
+    {
+      "start": 1.9,
+      "end": 8.8466666,
+      "kind": "scene",
+      "text": "[Một người phụ nữ nằm trên ghế dài giữa đàn vịt trắng đang mổ vào quần áo của cô ấy]"
+    },
+    {
+      "start": 8.8466666,
+      "end": 15.04637980215054,
+      "kind": "scene",
+      "text": "[Một người phụ nữ nằm trên ghế gỗ trong khi nhiều con vịt trắng mổ vào chân và bụng"
+    },
+    {
+      "start": 15.04637980215054,
+      "end": 15.793333200000001,
+      "kind": "scene",
+      "text": "của cô ấy]"
+    },
+    {
+      "start": 15.793333200000001,
+      "end": 22.7399998,
+      "kind": "scene",
+      "text": "[Một người phụ nữ nằm trên ghế dài giữa đàn vịt trắng đang mổ vào quần áo của cô ấy]"
+    },
+    {
+      "start": 22.7399998,
+      "end": 29.6866664,
+      "kind": "scene",
+      "text": "[Một người phụ nữ nằm trên một nền gỗ với những con vịt trắng xung quanh]"
+    },
+    {
+      "start": 29.6866664,
+      "end": 36.633333,
+      "kind": "scene",
+      "text": "[Một người phụ nữ nằm trên một nền gỗ với những con vịt trắng xung quanh]"
+    }
+  ]
+}

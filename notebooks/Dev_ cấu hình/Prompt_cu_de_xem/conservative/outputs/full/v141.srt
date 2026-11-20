@@ -1,0 +1,11 @@
+1
+00:00:00,000 --> 00:00:07,417
+[Bàn với nhiều món ăn, bao gồm thịt và rau củ]
+
+2
+00:00:07,417 --> 00:00:10,089
+[Người gói thực phẩm trong giấy trắng tại bàn ăn]
+
+3
+00:00:10,089 --> 00:00:15,000
+[Tay nhúng gói rau trắng trong nước sốt cam]

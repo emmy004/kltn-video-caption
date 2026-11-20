@@ -1,0 +1,398 @@
+{
+  "results": [
+    {
+      "segment_idx": 0,
+      "raw_text": "Khách sạn giá chỉ 1 đô la một đêm chưa đến 30.000 đồng ở châu Phi. Khách sạn này chỉ có thể cho thuê được vào ban đêm chứ ban ngày thì không khác gì một cái lọ thiêu.",
+      "norm_text": "Khách sạn giá chỉ 1 đô la một đêm chưa đến 30.000 đồng ở châu Phi. Khách sạn này chỉ có thể cho thuê được vào ban đêm chứ ban ngày thì không khác gì một cái lọ thiêu.",
+      "no_speech_prob": 0.025254828855395317,
+      "words": [
+        {
+          "start": 0.0,
+          "end": 0.22,
+          "text": "Khách"
+        },
+        {
+          "start": 0.22,
+          "end": 0.44,
+          "text": "sạn"
+        },
+        {
+          "start": 0.44,
+          "end": 0.66,
+          "text": "giá"
+        },
+        {
+          "start": 0.66,
+          "end": 0.76,
+          "text": "chỉ"
+        },
+        {
+          "start": 0.76,
+          "end": 0.92,
+          "text": "1"
+        },
+        {
+          "start": 0.92,
+          "end": 1.12,
+          "text": "đô"
+        },
+        {
+          "start": 1.12,
+          "end": 1.18,
+          "text": "la"
+        },
+        {
+          "start": 1.18,
+          "end": 1.34,
+          "text": "một"
+        },
+        {
+          "start": 1.34,
+          "end": 1.62,
+          "text": "đêm"
+        },
+        {
+          "start": 1.62,
+          "end": 1.74,
+          "text": "chưa"
+        },
+        {
+          "start": 1.74,
+          "end": 1.88,
+          "text": "đến"
+        },
+        {
+          "start": 1.88,
+          "end": 2.14,
+          "text": "30"
+        },
+        {
+          "start": 2.14,
+          "end": 2.44,
+          "text": ".000"
+        },
+        {
+          "start": 2.44,
+          "end": 2.62,
+          "text": "đồng"
+        },
+        {
+          "start": 2.62,
+          "end": 2.76,
+          "text": "ở"
+        },
+        {
+          "start": 2.76,
+          "end": 2.96,
+          "text": "châu"
+        },
+        {
+          "start": 2.96,
+          "end": 3.14,
+          "text": "Phi."
+        },
+        {
+          "start": 3.32,
+          "end": 3.66,
+          "text": "Khách"
+        },
+        {
+          "start": 3.66,
+          "end": 3.88,
+          "text": "sạn"
+        },
+        {
+          "start": 3.88,
+          "end": 4.0,
+          "text": "này"
+        },
+        {
+          "start": 4.0,
+          "end": 4.24,
+          "text": "chỉ"
+        },
+        {
+          "start": 4.24,
+          "end": 4.38,
+          "text": "có"
+        },
+        {
+          "start": 4.38,
+          "end": 4.56,
+          "text": "thể"
+        },
+        {
+          "start": 4.56,
+          "end": 4.7,
+          "text": "cho"
+        },
+        {
+          "start": 4.7,
+          "end": 4.96,
+          "text": "thuê"
+        },
+        {
+          "start": 4.96,
+          "end": 5.06,
+          "text": "được"
+        },
+        {
+          "start": 5.06,
+          "end": 5.22,
+          "text": "vào"
+        },
+        {
+          "start": 5.22,
+          "end": 5.38,
+          "text": "ban"
+        },
+        {
+          "start": 5.38,
+          "end": 5.6,
+          "text": "đêm"
+        },
+        {
+          "start": 5.6,
+          "end": 5.76,
+          "text": "chứ"
+        },
+        {
+          "start": 5.76,
+          "end": 5.88,
+          "text": "ban"
+        },
+        {
+          "start": 5.88,
+          "end": 6.08,
+          "text": "ngày"
+        },
+        {
+          "start": 6.08,
+          "end": 6.24,
+          "text": "thì"
+        },
+        {
+          "start": 6.24,
+          "end": 6.48,
+          "text": "không"
+        },
+        {
+          "start": 6.48,
+          "end": 6.64,
+          "text": "khác"
+        },
+        {
+          "start": 6.64,
+          "end": 6.8,
+          "text": "gì"
+        },
+        {
+          "start": 6.8,
+          "end": 7.0,
+          "text": "một"
+        },
+        {
+          "start": 7.0,
+          "end": 7.16,
+          "text": "cái"
+        },
+        {
+          "start": 7.16,
+          "end": 7.34,
+          "text": "lọ"
+        },
+        {
+          "start": 7.34,
+          "end": 7.54,
+          "text": "thiêu."
+        }
+      ],
+      "dropped_hallucinations": []
+    },
+    {
+      "segment_idx": 1,
+      "raw_text": "Cổng ra vào chỉ có một cái lỗ bé tí đủ để một người chui lọt vào bên trong không gian đủ cho hai người nằm và cũng được trang bị gối và chăn mền.",
+      "norm_text": "Cổng ra vào chỉ có một cái lỗ bé tí đủ để một người chui lọt vào bên trong không gian đủ cho hai người nằm và cũng được trang bị gối và chăn mền.",
+      "no_speech_prob": 0.025254828855395317,
+      "words": [
+        {
+          "start": 8.1,
+          "end": 8.44,
+          "text": "Cổng"
+        },
+        {
+          "start": 8.44,
+          "end": 8.48,
+          "text": "ra"
+        },
+        {
+          "start": 8.48,
+          "end": 8.6,
+          "text": "vào"
+        },
+        {
+          "start": 8.6,
+          "end": 8.84,
+          "text": "chỉ"
+        },
+        {
+          "start": 8.84,
+          "end": 9.0,
+          "text": "có"
+        },
+        {
+          "start": 9.0,
+          "end": 9.16,
+          "text": "một"
+        },
+        {
+          "start": 9.16,
+          "end": 9.3,
+          "text": "cái"
+        },
+        {
+          "start": 9.3,
+          "end": 9.52,
+          "text": "lỗ"
+        },
+        {
+          "start": 9.52,
+          "end": 9.68,
+          "text": "bé"
+        },
+        {
+          "start": 9.68,
+          "end": 9.94,
+          "text": "tí"
+        },
+        {
+          "start": 9.94,
+          "end": 10.12,
+          "text": "đủ"
+        },
+        {
+          "start": 10.12,
+          "end": 10.26,
+          "text": "để"
+        },
+        {
+          "start": 10.26,
+          "end": 10.44,
+          "text": "một"
+        },
+        {
+          "start": 10.44,
+          "end": 10.62,
+          "text": "người"
+        },
+        {
+          "start": 10.62,
+          "end": 10.82,
+          "text": "chui"
+        },
+        {
+          "start": 10.82,
+          "end": 11.02,
+          "text": "lọt"
+        },
+        {
+          "start": 11.02,
+          "end": 11.14,
+          "text": "vào"
+        },
+        {
+          "start": 11.14,
+          "end": 11.36,
+          "text": "bên"
+        },
+        {
+          "start": 11.36,
+          "end": 11.5,
+          "text": "trong"
+        },
+        {
+          "start": 11.5,
+          "end": 11.66,
+          "text": "không"
+        },
+        {
+          "start": 11.66,
+          "end": 11.92,
+          "text": "gian"
+        },
+        {
+          "start": 11.92,
+          "end": 12.08,
+          "text": "đủ"
+        },
+        {
+          "start": 12.08,
+          "end": 12.24,
+          "text": "cho"
+        },
+        {
+          "start": 12.24,
+          "end": 12.4,
+          "text": "hai"
+        },
+        {
+          "start": 12.4,
+          "end": 12.58,
+          "text": "người"
+        },
+        {
+          "start": 12.58,
+          "end": 12.86,
+          "text": "nằm"
+        },
+        {
+          "start": 12.86,
+          "end": 13.16,
+          "text": "và"
+        },
+        {
+          "start": 13.16,
+          "end": 13.32,
+          "text": "cũng"
+        },
+        {
+          "start": 13.32,
+          "end": 13.56,
+          "text": "được"
+        },
+        {
+          "start": 13.56,
+          "end": 13.76,
+          "text": "trang"
+        },
+        {
+          "start": 13.76,
+          "end": 13.86,
+          "text": "bị"
+        },
+        {
+          "start": 13.86,
+          "end": 14.14,
+          "text": "gối"
+        },
+        {
+          "start": 14.14,
+          "end": 14.26,
+          "text": "và"
+        },
+        {
+          "start": 14.26,
+          "end": 14.5,
+          "text": "chăn"
+        },
+        {
+          "start": 14.5,
+          "end": 14.66,
+          "text": "mền."
+        }
+      ],
+      "dropped_hallucinations": []
+    }
+  ],
+  "elapsed_sec": 38.296371936798096
+}

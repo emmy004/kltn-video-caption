@@ -1,0 +1,19 @@
+{
+  "videos": 200,
+  "captions": 400,
+  "assigned_to": {
+    "dat": 100,
+    "long": 100
+  },
+  "split": {
+    "test": 160,
+    "dev": 40
+  },
+  "reviewed": {
+    "0": 200
+  },
+  "sources": [
+    "D:\\kltn-video-caption\\notebooks\\Caption_tham_chieu\\ketqua\\ban_nhap_ngan_thu_hut_long\\caption_long_draft_100.csv",
+    "C:\\Users\\MSI\\Documents\\Codex\\2026-11-06\\google-drive-app-connector-5f3c8c41a1e54ad7a76272c89e2554fa\\caption_dat_work\\ban_nhap_ngan_thu_hut_dat\\caption_dat_draft_100.csv"
+  ]
+}
