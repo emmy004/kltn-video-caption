@@ -164,8 +164,11 @@ class KaggleNotebookTest(unittest.TestCase):
         class Wrapper:
             peft_config = True
 
+            def __init__(self, base):
+                self.base = base
+
             def get_base_model(self):
-                return SimpleNamespace()
+                return self.base
 
         method = next(
             node for node in find_class("MoHinhInternVideo2").body
@@ -174,7 +177,7 @@ class KaggleNotebookTest(unittest.TestCase):
         from safetensors import safe_open
         namespace = {
             "Path": Path, "safe_open": safe_open, "json": json, "hashlib": hashlib,
-            "torch": torch, "LoraConfig": lambda **kwargs: kwargs,
+            "torch": torch, "LoraConfig": lambda **kwargs: kwargs, "PeftModel": Wrapper,
             "get_peft_model": lambda *args: Adapter(),
         }
         exec(compile(ast.Module(body=[method], type_ignores=[]), "lora_loader", "exec"), namespace)
@@ -186,12 +189,16 @@ class KaggleNotebookTest(unittest.TestCase):
                 for name, value in saved.items()
             }
             (root / "lora_fingerprint.json").write_text(json.dumps(fingerprint))
-            model = SimpleNamespace(model=SimpleNamespace(lm=Wrapper()))
-            result = namespace["_nap_va_kiem_dinh_lora"](model, root)
-            self.assertEqual(result["so_tensor_khop"], 450)
-            for name, parameter in model.model.lm.named_parameters():
-                self.assertEqual(parameter.dtype, torch.float32)
-                self.assertTrue(torch.equal(parameter.detach(), saved["lm." + name]))
+            # Transformers có thể giữ peft_config trên model nền dù không có get_base_model.
+            bare_model = SimpleNamespace(peft_config={"default": {}})
+            for language_model in [bare_model, Wrapper(bare_model), Wrapper(Wrapper(bare_model))]:
+                with self.subTest(wrapper=type(language_model).__name__):
+                    model = SimpleNamespace(model=SimpleNamespace(lm=language_model))
+                    result = namespace["_nap_va_kiem_dinh_lora"](model, root)
+                    self.assertEqual(result["so_tensor_khop"], 450)
+                    for name, parameter in model.model.lm.named_parameters():
+                        self.assertEqual(parameter.dtype, torch.float32)
+                        self.assertTrue(torch.equal(parameter.detach(), saved["lm." + name]))
 
     def test_private_source_uses_header_and_one_commit(self):
         notebook = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
