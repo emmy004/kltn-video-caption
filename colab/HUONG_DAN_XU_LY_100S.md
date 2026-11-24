@@ -85,3 +85,8 @@ web_colab/
 ```
 
 Thêm endpoint video ở `backend/routes.py`; thêm nghiệp vụ xử lý job ở `backend/jobs.py`. Chức năng mới như tài khoản hoặc lịch sử có thể tạo module/router riêng rồi đăng ký bằng `app.include_router(...)` trong `backend/app.py`. Frontend chỉ gọi API, không chứa code model. Nếu thêm module backend, bổ sung đường dẫn vào danh sách tải source ở ô Web Colab. Khi chuyển từ cấu trúc cũ, dùng runtime mới để tránh cache module `backend.py` cũ.
+
+
+## Nếu GitHub báo 404 khi tải source web
+
+Nếu repo không cho tải công khai, ô Web sẽ mở hộp chọn tệp. Upload `colab/web_colab_source.zip` từ máy cá nhân, không cần đưa ZIP này lên Drive. ZIP chỉ chứa source HTML/CSS/JS/Python, không có model/token. Không cần chạy lại các ô model. Với notebook cũ, chạy nội dung `colab/khoi_phuc_source_web.txt` trong một cell mới rồi chạy lại ô Web cuối.
