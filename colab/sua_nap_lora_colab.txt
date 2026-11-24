@@ -1,0 +1,44 @@
+def nap_lora_chinh_xac(self, thu_muc_model):
+    from pathlib import Path
+    from safetensors import safe_open
+    import torch
+
+    # Chuẩn hóa tên adapter trước khi đối chiếu checkpoint và model.
+    def canonical(key):
+        if key.startswith("lm."):
+            key = key[3:]
+        return key.replace(".default.", ".")
+
+    checkpoint = {}
+    for tep in sorted(Path(thu_muc_model).rglob("*.safetensors")):
+        with safe_open(str(tep), framework="pt", device="cpu") as handle:
+            for key in handle.keys():
+                if "lora_" in key:
+                    name = canonical(key)
+                    if name in checkpoint:
+                        raise RuntimeError(f"Tensor LoRA trùng trong checkpoint: {name}")
+                    checkpoint[name] = handle.get_tensor(key)
+    actual = {}
+    for key, value in self.model.lm.named_parameters():
+        if "lora_" in key:
+            name = canonical(key)
+            if name in actual:
+                raise RuntimeError(f"Tensor LoRA trùng trong model: {name}")
+            actual[name] = value
+    missing = sorted(set(actual) - set(checkpoint))
+    extra = sorted(set(checkpoint) - set(actual))
+    if not actual or missing or extra:
+        raise RuntimeError(f"LoRA không khớp tên: thiếu={missing[:5]}, dư={extra[:5]}, model={len(actual)}, checkpoint={len(checkpoint)}")
+
+    # Sao chép trực tiếp vào tham số đã tồn tại: tránh PEFT thêm '.default' hai lần.
+    with torch.no_grad():
+        for name, value in actual.items():
+            expected = checkpoint[name]
+            if tuple(value.shape) != tuple(expected.shape):
+                raise RuntimeError(f"LoRA sai shape {name}: model={tuple(value.shape)}, checkpoint={tuple(expected.shape)}")
+            value.copy_(expected.to(device=value.device, dtype=value.dtype))
+            if not torch.equal(value.detach().cpu(), expected.to(dtype=value.dtype)):
+                raise RuntimeError(f"LoRA sai giá trị sau nạp: {name}")
+    return {"tong_tensor_lora": len(checkpoint), "so_tensor_khop": len(actual)}
+
+MoHinhInternVideo2._nap_va_kiem_dinh_lora = nap_lora_chinh_xac
