@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KLTN - Tạo Tiêu Đề, Hashtag & Phụ Đề Video</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <h1>KLTN · Hệ thống Tạo Tiêu Đề, Hashtag & Phụ Đề Video (3 Mô hình)</h1>
+    <p>Chọn video ngắn (&le; 60 giây, MP4/MOV/WebM) để hệ thống xử lý trên GPU Colab:</p>
+    <input id="video-file" type="file" accept="video/*">
+    <button id="btn-run" class="btn" onclick="guiVideo()">Xử lý video ngay</button>
+    <p id="status-text" style="color:#fbbf24; font-weight:600;"></p>
+  </div>
+
+  <div id="result-card" class="card" style="display:none;">
+    <p><strong>Chủ đề nhận diện:</strong> <span id="res-topic" class="tag"></span> | <span id="res-time"></span></p>
+    <h3>Tiêu đề / Caption mạng xã hội:</h3>
+    <div id="res-caption" class="caption-box"></div>
+    <div id="res-hashtags" style="margin-top:8px;"></div>
+    <h3>Phụ đề chi tiết (SRT):</h3>
+    <ol id="res-subs"></ol>
+    <div>
+      <a id="dl-srt" class="btn" download="phu_de.srt">Tải phụ đề .SRT</a>
+      <a id="dl-json" class="btn btn-sec" download="ket_qua.json">Tải kết quả .JSON</a>
+      <button class="btn btn-sec" onclick="saoChepCaption()">Sao chép tiêu đề & hashtag</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

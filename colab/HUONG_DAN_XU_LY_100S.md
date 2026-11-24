@@ -1,0 +1,71 @@
+# Chạy notebook mục tiêu 100 giây
+
+Dùng `kltn-video-caption/colab/Xu_ly_video_tren_Colab.ipynb`. Bản trong `D:/KLTN/goi_colab` là bản khác, không sửa lần này.
+
+## Web không cần CMD
+
+1. Colab → File → Upload notebook → chọn file trên.
+2. Runtime → Change runtime type → GPU T4. Thêm HF_TOKEN trong Secrets và cho notebook quyền truy cập.
+3. Chạy lần lượt ô 1–7, gắn Drive khi yêu cầu. Cần adapter CV27 hoặc Whisper CT2 FP16 có sẵn; xem thông báo nếu thiếu trọng số. Chuẩn bị lần đầu có thể lâu.
+4. Chạy ô 8 Web, chờ model nạp xong và lấy link HTTPS trycloudflare được in ra.
+5. Mở link bằng Chrome, chọn video có audio ≤60 giây / 150 MiB → xử lý → xem kết quả → tải SRT/JSON hoặc sao chép tiêu đề và hashtag.
+
+Web chạy ngay trên Colab, không cần chay_web.py hoặc mở cổng router. Giữ runtime còn hoạt động. Link đổi khi tạo tunnel mới; ai có link có thể gửi video. Dừng runtime sau demo. Sửa cấu hình/model thì khởi động lại runtime rồi chạy từ đầu, tránh giữ instance cũ hoặc trùng cổng.
+
+## CMD Windows
+
+Sau khi ô Web đã chạy:
+
+```cmd
+cd /d D:\KLTN\kltn-video-caption
+python colab\goi_web_colab.py --url "https://THAY-LINK.trycloudflare.com" --video "D:\KLTN\kltn-data\raw_videos\v022.mp4" --out "D:\KLTN\ket_qua_v022"
+```
+
+Thay link thật. CLI chỉ cần Python chuẩn, không cần CUDA/model trên Windows. Upload → chờ → tải ket_qua.json và phu_de.srt về --out. --wait 900 là thời gian chờ cả hàng đợi/mạng, không phải mục tiêu xử lý. Không chạy python notebook.ipynb. CLI colab.suy_luan_video cũ thuộc nhánh khác.
+
+## Chạy tay trong Colab
+
+Sau ô 7, thêm code cell và upload một video ≤60 giây có audio:
+
+```python
+from google.colab import files  # Hộp chọn tệp.
+uploaded = files.upload()  # Upload một video.
+video_path = Path(next(iter(uploaded)))  # Lấy đường dẫn.
+if "bo_dieu_phoi" not in globals():  # Dùng lại model nếu đã nạp.
+    bo_dieu_phoi = DieuPhoiVideoCaption(MODELS_SSD, LOGS_DIR)  # Nạp model.
+out_dir = OUTPUT_DIR / video_path.stem  # Thư mục kết quả.
+result = bo_dieu_phoi.xu_ly(video_path, out_dir, print)  # Chạy và in tiến độ.
+print(json.dumps(result, ensure_ascii=False, indent=2))  # Xem kết quả.
+files.download(str(out_dir / "ket_qua.json"))  # Tải JSON.
+files.download(str(out_dir / "phu_de.srt"))  # Tải SRT.
+```
+
+Không chạy cell thủ công đồng thời với job Web. Nhánh này không qua kiểm tra upload của Web.
+
+## Luồng và biến
+
+- ffmpeg chuyển audio mono 16 kHz; Silero VAD tìm tiếng nói; PySceneDetect tìm cảnh.
+- Whisper CT2 FP16 beam=2 chỉ chạy khi có lời, sinh transcript và timestamp.
+- InternVideo lấy mẫu tối đa 4 đoạn có lời / 7 cảnh không lời; mỗi đoạn 8 frame, làm mờ mặt YuNet; sinh mô tả tiếng Anh 2–4 câu. Có thể bỏ sót cảnh; JSON ghi khoảng đã quan sát.
+- Vistral sửa ASR theo lô 12 câu, kiểm tra giữ nghĩa; dịch cảnh; phân loại bằng từ khóa; áp dụng hướng dẫn 4 chủ đề và ví dụ để sinh tiêu đề 1–2 câu, 5–8 hashtag. Phân loại có thể sai. Không dùng caption vừa sinh làm bằng chứng lọc hashtag.
+- Có lời: SRT là lời thoại. Không lời: SRT mô tả cảnh đã chọn. Web và CLI dùng chung backend.
+- MUC_TIEU_GIAY=100: chỉ tiêu đánh giá, không timeout ép dừng. Xem thoi_gian.dat_muc_tieu_duoi_100s trong JSON.
+- INTERNVIDEO_MAX_TOKENS=256: giới hạn token sinh, tăng có thể chậm hơn.
+- VISTRAL_GPU_LAYERS=8: chia VRAM với model khác; phần CPU có thể chậm. Chỉ tăng khi bộ nhớ đủ rồi restart và đo lại. Không bảo đảm vừa T4.
+- VISTRAL_CONTEXT=4096: cả prompt và đầu ra. Input quá dài có thể bị từ chối; cần chia lô/tóm tắt có kiểm soát hoặc tăng context sau kiểm tra VRAM. Không cắt transcript âm thầm.
+- KHOA_GPU: Web chạy lần lượt job để tránh tranh GPU.
+
+## Đánh giá
+
+Phiên sửa này chưa chạy GPU, chưa xác nhận đạt 100 giây. Sau khi nạp model, đo video thật đủ 4 chủ đề, có lời/không lời, gồm video gần 60 giây. Đọc thời gian từng bước và đối chiếu nội dung video. Số đo xu_ly không gồm upload, hàng đợi, khởi động, download và ghi file cuối. Nguồn từng ví dụ few-shot cần đối chiếu dev/ref_captions trước khi dùng làm bằng chứng nghiên cứu.
+
+
+## Source frontend/backend đã tách
+
+- `web_colab/frontend/index.html`: cấu trúc giao diện.
+- `web_colab/frontend/style.css`: giao diện và màu sắc.
+- `web_colab/frontend/app.js`: upload, theo dõi job, hiển thị và tải kết quả.
+- `web_colab/backend.py`: FastAPI nhận upload, kiểm tra video, tuần tự hóa GPU, trả trạng thái và file.
+- Ô cuối notebook: nối `DieuPhoiVideoCaption` vào `create_app`, mở server và tunnel.
+
+Notebook tải các file source từ GitHub KLTN vào `/content/web_colab` nếu chưa có. Không mã hóa hoặc nhúng gói source. Muốn lấy phiên bản mới khi runtime đã có source cũ, dùng runtime mới hoặc cập nhật thư mục source trước khi chạy. Web local `ung_dung/` cũ là nhánh khác, không cần chạy khi dùng bản này.
