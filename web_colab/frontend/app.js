@@ -207,7 +207,7 @@ function hienHieuNang(baoCao) { // Đọc báo cáo đo riêng của video vừa
     muc.append(ten, soDo); // Ghép hai phần của số đo.
     phanTu('performance-summary').appendChild(muc); // Đưa vào khối hiệu năng.
   } // Kết thúc bảng tổng hợp.
-  const tenTacVu = { sua_asr: 'Sửa phụ đề', dich_canh: 'Dịch cảnh', dich_lai: 'Dịch lại', tieu_de_hashtag: 'Tiêu đề và hashtag', tong_hop: 'Tổng hợp' }; // Nhãn của từng lần gọi model.
+  const tenTacVu = { sua_asr: 'Sửa phụ đề', dich_canh: 'Dịch cảnh', dich_lai: 'Dịch lại', loc_canh_lang: 'Lọc khoảng lặng', tieu_de_hashtag: 'Tiêu đề và hashtag', kiem_dinh_tieu_de: 'Kiểm định tiêu đề', sua_tieu_de: 'Sửa tiêu đề', tong_hop: 'Tổng hợp' }; // Nhãn của từng lần gọi model.
   for (const luot of vistral.cac_luot || []) { // Mỗi phản hồi HTTP có một dòng đo riêng.
     const dong = document.createElement('tr'); // Tạo dòng trong bảng Vistral.
     const cacCot = [tenTacVu[luot.tac_vu] || luot.tac_vu, dinhDangSo(luot.so_token_prompt) + ' / ' + dinhDangSo(luot.so_token_sinh), dinhDangSo(luot.giay_doc_prompt_server), dinhDangSo(luot.giay_sinh_server), dinhDangSo(luot.token_giay_sinh), dinhDangSo(luot.giay_den_chu_dau), dinhDangSo(luot.giay_http), luot.loi ? 'Lỗi: ' + luot.loi : luot.ly_do_ket_thuc || 'Chưa có']; // Phân biệt đo server và đo phía client.
