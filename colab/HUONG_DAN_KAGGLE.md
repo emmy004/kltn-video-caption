@@ -41,6 +41,41 @@ Hai GPU có bộ nhớ riêng, không được cộng VRAM để nạp một mod
 
 Mục tiêu 100 giây chưa được đo trên Kaggle. Dùng lại model loại bỏ thời gian nạp khỏi từng video nhưng không bảo đảm mọi video đều dưới 100 giây.
 
+## Đọc số đo hiệu năng
+
+Notebook đo khi nạp model và trong từng lượt xử lý. Web có phần **Chi tiết hiệu năng**; nút **Tải kết quả JSON** tải cả báo cáo `hieu_nang` và các mẫu bộ nhớ.
+
+| Số đo | Ý nghĩa |
+|---|---|
+| `tai_nguyen.gpu_quan_sat` | VRAM cao nhất, VRAM trống ít nhất, mức sử dụng GPU cao nhất quan sát; có tổng hợp theo giai đoạn |
+| `peak_vistral_mib`, `peak_python_mib` | VRAM riêng theo PID của llama-server và Python; VRAM Python gồm cả InternVideo và CTranslate2 nếu dùng chung GPU |
+| `tai_nguyen.ram_quan_sat` | RAM hệ thống cao nhất, RAM khả dụng ít nhất và RSS cao nhất của Python/Vistral |
+| `tai_nguyen.pytorch_peak` | Đỉnh bộ nhớ tensor đã cấp và bộ nhớ giữ lại của allocator PyTorch; không tính CTranslate2 hoặc llama-server |
+| `vistral.cac_luot` | Từng lần sửa ASR, dịch cảnh, dịch lại và sinh tiêu đề/hashtag; gồm cả yêu cầu bị lỗi |
+| `so_token_prompt`, `so_token_sinh` | Token đầu vào/đầu ra do API trả về, khác giới hạn `max_tokens` |
+| `giay_doc_prompt_server`, `giay_sinh_server` | Thời gian đọc prompt và sinh token do llama-server báo |
+| `token_giay_sinh` | Số token sinh chia thời gian sinh của server; tốc độ gộp bằng tổng token chia tổng thời gian có số đo |
+| `token_prompt_tu_cache` | Phần prompt được tái sử dụng; cần xem khi so tốc độ giữa các lượt |
+| `giay_den_chu_dau` | Thời gian phía client tới đoạn chữ đầu tiên nhận qua HTTP streaming, không phải phép đo chính xác một token GPU |
+| `giay_http`, `token_giay_toan_yeu_cau` | Toàn bộ yêu cầu HTTP; gồm chờ, đọc prompt, sinh và truyền dữ liệu |
+| `internvideo` | Thời gian từng lượt mô tả kèm khoảng bắt đầu/kết thúc của đoạn |
+
+Các số đo dùng giây và MiB (1 MiB = 1.048.576 byte). NVML/RAM lấy mẫu mỗi `CHU_KY_DO_GIAY = 0.25` giây và tại ranh giới giai đoạn, có thể bỏ lỡ đỉnh ngắn. Việc đo có chi phí nhỏ. RSS có thể chứa bộ nhớ chia sẻ, không cộng hai RSS thành RAM riêng tuyệt đối. Chỉ số GPU NVML là thiết bị vật lý, còn cấu hình PyTorch là chỉ số GPU logic; báo cáo giữ UUID và `CUDA_VISIBLE_DEVICES` để đối chiếu.
+
+Trường không đọc được giữ `null`, web hiện “Chưa có số đo”; xem `canh_bao` để biết NVML có lỗi không. Timing Vistral lấy từ phản hồi của llama-server đã bật `--perf`, không suy diễn từ tốc độ mạng. Lỗi hết token vẫn ghi lượt gọi trước khi báo lỗi.
+
+- Nạp/làm nóng: `/kaggle/working/nhat_ky/do_khoi_dong.json`.
+- Mỗi video: `do_hieu_nang.json` trong thư mục kết quả, kể cả khi xử lý thất bại mà Python còn hoạt động. File `ket_qua.json` của lượt thành công chứa cùng báo cáo.
+- `giay_yeu_cau_va_thu_do` gồm pipeline, ghi kết quả ban đầu và dừng bộ đo; chưa gồm ghi chính báo cáo đo. Chỉ số `thoi_gian.xu_ly` dùng để xét mục tiêu pipeline, còn bộ đếm trình duyệt là thời gian người dùng phải chờ.
+
+Nếu runtime bị hệ thống tắt do hết RAM thì không bảo đảm ghi được báo cáo cuối.
+
+## So hai cách phân bố GPU
+
+Mặc định vẫn `GPU_THI_GIAC = 0`, `GPU_WHISPER = 1`, `GPU_NGON_NGU = 1`. Muốn thử InternVideo + Whisper trên GPU 0 và Vistral riêng GPU 1, đổi **`GPU_WHISPER = 0` trong ô cấu hình trước khi nạp model**. Kết thúc phiên cũ rồi chạy phiên mới, tránh hai bộ model chiếm bộ nhớ cùng lúc. Chỉ đổi biến sau khi đã nạp không di chuyển model.
+
+Chạy cùng 3–5 video, cùng prompt, giới hạn token và thứ tự ở hai cấu hình; giữ thông số máy/GPU tương đương. Tải JSON từng lượt, đối chiếu `token_giay_sinh`, thời gian đọc prompt, `thoi_gian.xu_ly`, số token thực tế và peak VRAM/RAM. Xem cả token cache và video đầu tiên để tránh nhầm lợi ích cache/làm nóng với lợi ích đổi GPU. Không chọn cấu hình chỉ dựa vào tốc độ sinh nếu tổng thời gian tăng hoặc không đủ VRAM.
+
 ## Thuật toán hiện dùng
 
 Âm thanh mono 16 kHz → VAD xác định lời nói → phát hiện chuyển cảnh. Có lời thì Whisper tạo transcript và timestamp. InternVideo lấy 8 frame rải đều trong mỗi đoạn đã chọn, làm mờ mặt rồi sinh mô tả tiếng Anh. Vistral sửa ASR có kiểm tra giữ nghĩa, dịch cảnh và sinh tiêu đề/hashtag theo bốn chủ đề. JSON lưu khoảng hình ảnh đã xem để đối chiếu.

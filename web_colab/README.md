@@ -29,3 +29,9 @@ web_colab/
 ```
 
 Thêm endpoint video ở `backend/routes.py`; thêm nghiệp vụ xử lý job ở `backend/jobs.py`. Chức năng mới như tài khoản hoặc lịch sử có thể tạo module/router riêng rồi đăng ký bằng `app.include_router(...)` trong `backend/app.py`. Frontend chỉ gọi API, không chứa code model. Nếu thêm module backend, bổ sung đường dẫn vào danh sách tải source ở ô Web Colab. Khi chuyển từ cấu trúc cũ, dùng runtime mới để tránh cache module `backend.py` cũ.
+
+## Số đo trên bản Kaggle
+
+Notebook Kaggle bổ sung báo cáo `hieu_nang` vào kết quả. Web hiển thị phần “Chi tiết hiệu năng” khi có báo cáo: tốc độ sinh Vistral, thời gian từng lượt gọi, VRAM từng GPU và RAM của Python/Vistral. JSON tải xuống giữ cả mẫu chi tiết và cấu hình GPU. Bản Colab chưa có báo cáo vẫn dùng được giao diện này.
+
+Hướng dẫn cách đọc và so hai cấu hình GPU: [HUONG_DAN_KAGGLE.md](../colab/HUONG_DAN_KAGGLE.md#đọc-số-đo-hiệu-năng).

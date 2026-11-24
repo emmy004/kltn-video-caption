@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import time
 import unittest
 import hashlib
+import os
 
 import cv2
 import numpy as np
@@ -61,14 +62,29 @@ class KaggleNotebookTest(unittest.TestCase):
             def dong(self):
                 pass
 
+        class Monitor:
+            def __init__(self, *args):
+                pass
+
+            def bat_dau(self):
+                return self
+
+            def dat_buoc(self, *args):
+                pass
+
+            def dung(self):
+                return {"gpu_quan_sat": [], "ram_quan_sat": {}}
+
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             namespace = {
-                "Path": Path, "time": time, "json": json, "cv2": cv2, "np": np, "sf": sf,
+                "Path": Path, "time": time, "json": json, "cv2": cv2, "np": np, "sf": sf, "os": os,
                 "MoHinhInternVideo2": Vision, "MoHinhWhisper": Speech, "MoHinhVistral": Language,
                 "THU_MUC_INTERNVIDEO": root, "THU_MUC_WHISPER": root, "YUNET_PATH": root,
                 "LLAMA_SERVER_BIN": root, "TEP_VISTRAL": root, "THU_MUC_NHAT_KY": root,
                 "THU_MUC_LAM_VIEC": root, "GPU_THI_GIAC": 0, "GPU_NGON_NGU": 1,
+                "GPU_WHISPER": 1, "CHU_KY_DO_GIAY": 0.25, "TheoDoiTaiNguyen": Monitor,
+                "thong_ke_vistral": lambda calls: {"cac_luot": calls},
                 "VISTRAL_GPU_LAYERS": 99, "VISTRAL_CONTEXT": 4096, "MUC_TIEU_GIAY": 100,
                 "INTERNVIDEO_MODEL_ID": "InternVideo", "VISTRAL_GGUF_FILE": "vistral.gguf",
                 "phat_hien_canh_va_vad": lambda *args: {"thoi_luong": 4, "co_loi": False, "cac_canh": [(0, 4)]},
@@ -92,10 +108,22 @@ class KaggleNotebookTest(unittest.TestCase):
                 self.assertIn("xu_ly", result["thoi_gian"])
                 self.assertEqual(result["thong_tin_mo_hinh"]["video_thu"], index + 1)
                 self.assertTrue((root / f"out{index}" / "ket_qua.json").is_file())
+                self.assertTrue((root / f"out{index}" / "do_hieu_nang.json").is_file())
+                self.assertEqual(result["hieu_nang"]["cau_hinh_gpu"]["whisper"], 1)
             self.assertEqual(calls["vision_load"], 1)
             self.assertEqual(calls["asr_load"], 1)
             self.assertEqual(calls["llm_load"], 1)
             self.assertEqual(calls["vision_run"], warmup_runs + 2)
+
+            def failing_video(*args):
+                raise RuntimeError("CUDA out of memory")
+
+            pipeline._xu_ly = failing_video
+            with self.assertRaisesRegex(RuntimeError, "out of memory"):
+                pipeline.xu_ly(root / "input.mp4", root / "failed")
+            report = json.loads((root / "failed/do_hieu_nang.json").read_text(encoding="utf-8"))
+            self.assertIn("out of memory", report["loi_xu_ly"])
+            self.assertFalse((root / "failed/ket_qua.json").exists())
 
     def test_gpu_placement_and_no_colab_dependency(self):
         notebook = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
@@ -108,8 +136,8 @@ class KaggleNotebookTest(unittest.TestCase):
             and (node.value == "/content" or node.value.startswith("/content/"))
         ]
         self.assertEqual(colab_paths, [])
-        self.assertIn("device_index=GPU_NGON_NGU", source)
-        self.assertIn('env["CUDA_VISIBLE_DEVICES"] = str(GPU_NGON_NGU)', source)
+        self.assertIn("device_index=GPU_WHISPER", source)
+        self.assertIn('env["CUDA_VISIBLE_DEVICES"]', source)
         self.assertIn('device_map={"": GPU_THI_GIAC}', source)
 
     def test_saved_lora_restores_fp32_without_duplicate_wrappers(self):

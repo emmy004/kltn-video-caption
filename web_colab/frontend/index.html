@@ -42,6 +42,15 @@
           <section class="timing" aria-labelledby="timing-heading"><h3 id="timing-heading">Thời gian xử lý</h3>
             <p id="res-time" class="total-time"></p><dl id="stage-times" class="stage-times"></dl>
             <p class="muted">Thời gian xử lý không gồm tải tệp lên, tải kết quả và thời gian khởi động phiên.</p></section>
+          <details id="performance-panel" class="performance" hidden><summary>Chi tiết hiệu năng</summary>
+            <dl id="performance-summary" class="stage-times"></dl>
+            <p class="muted">VRAM/RAM là mức cao nhất quan sát khi lấy mẫu. Tốc độ sinh dùng thời gian do Vistral server trả về.</p>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Các lượt gọi Vistral">
+              <table><caption>Các lượt gọi Vistral</caption><thead><tr><th>Tác vụ</th><th>Token vào / ra</th><th>Đọc prompt (s)</th><th>Sinh (s)</th><th>Token/s</th><th>Chữ đầu (s)</th><th>Tổng HTTP (s)</th><th>Kết thúc</th></tr></thead><tbody id="vistral-calls"></tbody></table>
+            </div>
+            <p id="performance-warnings" class="muted"></p>
+            <p class="muted">Tải JSON để xem từng mẫu bộ nhớ, thời gian các đoạn hình ảnh và cấu hình GPU. “Chữ đầu” là lúc nhận đoạn chữ đầu tiên trên HTTP.</p>
+          </details>
           <details class="subtitles" open><summary>Phụ đề theo thời gian</summary><ol id="res-subs"></ol></details>
         </div>
       </section>

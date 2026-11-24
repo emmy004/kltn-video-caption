@@ -52,6 +52,14 @@ video { width: 100%; max-height: 280px; border-radius: 10px; margin-bottom: 18px
 dt { color: #5b707a; font-size: .875rem; }
 dd { margin: 0; font-weight: 600; }
 .subtitles { border-top: 1px solid #e4ecee; padding-top: 20px; margin-top: 20px; }
+/* Số đo dài cuộn trong bảng, giữ nguyên chiều rộng trang trên điện thoại. */
+.performance { border-top: 1px solid #e4ecee; padding-top: 20px; margin-top: 20px; }
+.performance .stage-times { margin-top: 16px; }
+.table-scroll { max-width: 100%; overflow-x: auto; margin-top: 16px; }
+table { width: 100%; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; }
+caption { text-align: left; font-weight: 600; padding-bottom: 8px; }
+th, td { padding: 8px; text-align: left; border-bottom: 1px solid #e4ecee; }
+th { background: #f5f8f9; white-space: nowrap; }
 summary { cursor: pointer; font-weight: 600; }
 ol { padding-left: 22px; max-height: 280px; overflow: auto; font-size: .875rem; }
 li { padding: 6px 0; }

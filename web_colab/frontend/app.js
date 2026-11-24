@@ -113,6 +113,7 @@ function hienKetQua(ketQua, ma) { // Hiển thị dữ liệu model bằng nút 
     muc.append(ten, giaTri); // Ghép tên và giá trị.
     phanTu('stage-times').appendChild(muc); // Thêm giai đoạn vào bảng số đo.
   } // Kết thúc hiển thị thời gian.
+  hienHieuNang(ketQua.hieu_nang); // Hiện số đo nếu pipeline có hỗ trợ.
   phanTu('res-subs').replaceChildren(); // Xóa phụ đề cũ.
   for (const phuDe of ketQua.phu_de || []) { // Duyệt các đoạn phụ đề của video mới.
     const dong = document.createElement('li'); // Mỗi đoạn là một dòng danh sách.
@@ -124,6 +125,47 @@ function hienKetQua(ketQua, ma) { // Hiển thị dữ liệu model bằng nút 
   phanTu('dl-srt').href = '/api/video/' + ma + '/tep/srt'; // Tải đúng SRT của job này.
   phanTu('dl-json').href = '/api/video/' + ma + '/tep/json'; // Tải đúng JSON của job này.
 } // Kết thúc hiển thị kết quả.
+
+function dinhDangSo(giaTri, donVi = '') { // Giữ trường thiếu khác với giá trị bằng không.
+  return Number.isFinite(giaTri) ? giaTri.toFixed(2) + donVi : 'Chưa có số đo'; // Chỉ làm tròn khi hiển thị.
+} // Kết thúc định dạng số đo.
+
+function hienHieuNang(baoCao) { // Đọc báo cáo đo riêng của video vừa xử lý.
+  phanTu('performance-panel').hidden = !baoCao; // Tương thích với notebook Colab cũ chưa đo chi tiết.
+  phanTu('performance-summary').replaceChildren(); // Bỏ số đo của video trước.
+  phanTu('vistral-calls').replaceChildren(); // Bỏ các lượt gọi trước.
+  if (!baoCao) return; // Không tạo số đo khi backend chưa có báo cáo.
+  const vistral = baoCao.vistral || {}; // Các lượt gọi và tốc độ gộp của Vistral.
+  const taiNguyen = baoCao.tai_nguyen || {}; // Số đo RAM và từng GPU.
+  const ram = taiNguyen.ram_quan_sat || {}; // Đỉnh RAM quan sát trong lượt này.
+  const cacSoDo = [['Vistral · tốc độ sinh gộp', dinhDangSo(vistral.token_giay_sinh, ' token/s')], ['Vistral · số lượt gọi', Number.isFinite(vistral.so_luot) ? String(vistral.so_luot) : 'Chưa có số đo']]; // Tách tốc độ sinh khỏi tổng thời gian HTTP.
+  for (const gpu of taiNguyen.gpu_quan_sat || []) { // Hiện từng GPU vật lý do NVML nhận diện.
+    cacSoDo.push(['GPU ' + gpu.chi_so_nvml + ' · VRAM cao nhất', dinhDangSo(gpu.peak_da_dung_mib, ' MiB')]); // Toàn GPU gồm cả các tiến trình khác.
+    if (Number.isFinite(gpu.peak_vistral_mib)) cacSoDo.push(['GPU ' + gpu.chi_so_nvml + ' · riêng Vistral', dinhDangSo(gpu.peak_vistral_mib, ' MiB')]); // Không nhầm VRAM Python với llama-server.
+  } // Kết thúc các GPU.
+  cacSoDo.push(['RAM hệ thống · cao nhất', dinhDangSo(ram.peak_da_dung_mib, ' MiB')], ['RAM Python · RSS cao nhất', dinhDangSo(ram.peak_rss_python_mib, ' MiB')], ['RAM Vistral · RSS cao nhất', dinhDangSo(ram.peak_rss_vistral_mib, ' MiB')]); // RSS có thể chứa bộ nhớ chia sẻ.
+  for (const [nhan, giaTri] of cacSoDo) { // Dùng cùng bố cục với số giây từng bước.
+    const muc = document.createElement('div'); // Nhóm nhãn và giá trị.
+    const ten = document.createElement('dt'); // Nhãn số đo.
+    const soDo = document.createElement('dd'); // Giá trị được định dạng.
+    ten.textContent = nhan; // Chỉ hiển thị chữ.
+    soDo.textContent = giaTri; // Không đưa dữ liệu model vào HTML.
+    muc.append(ten, soDo); // Ghép hai phần của số đo.
+    phanTu('performance-summary').appendChild(muc); // Đưa vào khối hiệu năng.
+  } // Kết thúc bảng tổng hợp.
+  const tenTacVu = { sua_asr: 'Sửa phụ đề', dich_canh: 'Dịch cảnh', dich_lai: 'Dịch lại', tieu_de_hashtag: 'Tiêu đề và hashtag', tong_hop: 'Tổng hợp' }; // Nhãn của từng lần gọi model.
+  for (const luot of vistral.cac_luot || []) { // Mỗi phản hồi HTTP có một dòng đo riêng.
+    const dong = document.createElement('tr'); // Tạo dòng trong bảng Vistral.
+    const cacCot = [tenTacVu[luot.tac_vu] || luot.tac_vu, dinhDangSo(luot.so_token_prompt) + ' / ' + dinhDangSo(luot.so_token_sinh), dinhDangSo(luot.giay_doc_prompt_server), dinhDangSo(luot.giay_sinh_server), dinhDangSo(luot.token_giay_sinh), dinhDangSo(luot.giay_den_chu_dau), dinhDangSo(luot.giay_http), luot.loi ? 'Lỗi: ' + luot.loi : luot.ly_do_ket_thuc || 'Chưa có']; // Phân biệt đo server và đo phía client.
+    for (const giaTri of cacCot) { // Ghi từng ô bằng textContent.
+      const cot = document.createElement('td'); // Tạo ô dữ liệu.
+      cot.textContent = giaTri; // Giữ nội dung dưới dạng văn bản.
+      dong.appendChild(cot); // Thêm ô vào dòng.
+    } // Kết thúc các cột.
+    phanTu('vistral-calls').appendChild(dong); // Hiện lượt gọi đã đo.
+  } // Kết thúc danh sách lượt gọi.
+  phanTu('performance-warnings').textContent = (taiNguyen.canh_bao || []).join(' '); // Báo trường hợp không đọc được bộ nhớ hoặc timing.
+} // Kết thúc hiển thị hiệu năng.
 
 phanTu('btn-copy').addEventListener('click', async () => { // Sao chép bài đăng để dùng trên mạng xã hội.
   try { // Clipboard có thể bị trình duyệt từ chối.
