@@ -1,50 +1,19 @@
-"""Backend Web Colab: upload, hàng đợi GPU, tiến độ và tải SRT/JSON.
-Pipeline được truyền vào, không import hoặc nạp model trong tầng HTTP.
-"""
-from pathlib import Path
+"""API upload, trạng thái và tải kết quả; thêm endpoint video tại đây."""
 import threading
+from pathlib import Path
 from uuid import uuid4
 import cv2
-from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, Response
-from fastapi.staticfiles import StaticFiles
+from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi.responses import JSONResponse, Response
 
 
-def create_app(pipeline, work_dir="/content"):
-    """Tạo server dùng pipeline có phương thức xu_ly(video, out, progress)."""
-    WORK = Path(work_dir)
-    bo_dieu_phoi = pipeline
-    FRONTEND_DIR = Path(__file__).parent / "frontend"
-    KHO_CONG_VIEC = {}
-    KHOA_LUONG = threading.Lock()
-    KHOA_GPU = threading.Lock()
-    WEB_UPLOAD_DIR = WORK / "web_uploads"
-    WEB_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+def create_video_router(service):
+    router = APIRouter()
+    WEB_UPLOAD_DIR = service.upload_dir
+    KHO_CONG_VIEC = service.jobs
+    KHOA_LUONG = service.state_lock
 
-    app = FastAPI(title="KLTN Video Caption Web")
-
-    def _chay_nen(job_id: str, video_path: Path, out_dir: Path):
-        try:
-            def bao_tien_do(buoc: str):
-                with KHOA_LUONG:
-                    KHO_CONG_VIEC[job_id]["buoc"] = buoc
-
-            with KHOA_GPU:
-                kq = bo_dieu_phoi.xu_ly(video_path, out_dir, bao_tien_do)
-            with KHOA_LUONG:
-                KHO_CONG_VIEC[job_id]["ket_qua"] = kq
-                KHO_CONG_VIEC[job_id]["trang_thai"] = "hoan_thanh"
-                KHO_CONG_VIEC[job_id]["buoc"] = "Đã xong"
-        except Exception as e:
-            with KHOA_LUONG:
-                KHO_CONG_VIEC[job_id]["trang_thai"] = "loi"
-                KHO_CONG_VIEC[job_id]["loi"] = str(e)
-
-    @app.get("/", response_class=FileResponse)
-    def trang_chu():
-        return FileResponse(FRONTEND_DIR / "index.html")
-
-    @app.post("/api/video")
+    @router.post("/api/video")
     async def tai_len_video(video: UploadFile = File(...)):
         job_id = str(uuid4())
         job_dir = WEB_UPLOAD_DIR / job_id
@@ -70,16 +39,16 @@ def create_app(pipeline, work_dir="/content"):
         with KHOA_LUONG:
             KHO_CONG_VIEC[job_id] = {"trang_thai": "dang_xu_ly", "buoc": "Đang xếp hàng...", "ket_qua": None, "loi": None}
 
-        threading.Thread(target=_chay_nen, args=(job_id, tep_video, job_dir / "out"), daemon=True).start()
+        threading.Thread(target=service.run, args=(job_id, tep_video, job_dir / "out"), daemon=True).start()
         return JSONResponse({"ma": job_id})
 
-    @app.get("/api/video/{job_id}")
+    @router.get("/api/video/{job_id}")
     def trang_thai_video(job_id: str):
         if job_id not in KHO_CONG_VIEC:
             raise HTTPException(404, "Không tìm thấy job")
         return KHO_CONG_VIEC[job_id]
 
-    @app.get("/api/video/{job_id}/tep/{loai}")
+    @router.get("/api/video/{job_id}/tep/{loai}")
     def tai_ket_qua_tep(job_id: str, loai: str):
         if job_id not in KHO_CONG_VIEC:
             raise HTTPException(404, "Không tìm thấy job")
@@ -92,5 +61,4 @@ def create_app(pipeline, work_dir="/content"):
                             headers={"Content-Disposition": 'attachment; filename="ket_qua.json"'})
         raise HTTPException(404, "Chưa có tệp kết quả")
 
-    app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
-    return app
+    return router

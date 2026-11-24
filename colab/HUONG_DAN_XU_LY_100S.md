@@ -65,7 +65,23 @@ Phiên sửa này chưa chạy GPU, chưa xác nhận đạt 100 giây. Sau khi 
 - `web_colab/frontend/index.html`: cấu trúc giao diện.
 - `web_colab/frontend/style.css`: giao diện và màu sắc.
 - `web_colab/frontend/app.js`: upload, theo dõi job, hiển thị và tải kết quả.
-- `web_colab/backend.py`: FastAPI nhận upload, kiểm tra video, tuần tự hóa GPU, trả trạng thái và file.
+- `web_colab/backend/`: FastAPI nhận upload, kiểm tra video, tuần tự hóa GPU, trả trạng thái và file.
 - Ô cuối notebook: nối `DieuPhoiVideoCaption` vào `create_app`, mở server và tunnel.
 
 Notebook tải các file source từ GitHub KLTN vào `/content/web_colab` nếu chưa có. Không mã hóa hoặc nhúng gói source. Muốn lấy phiên bản mới khi runtime đã có source cũ, dùng runtime mới hoặc cập nhật thư mục source trước khi chạy. Web local `ung_dung/` cũ là nhánh khác, không cần chạy khi dùng bản này.
+
+
+Cấu trúc mở rộng backend:
+
+```text
+web_colab/
+  frontend/           # index.html, style.css, app.js
+  backend/
+    __init__.py       # Xuất create_app, giữ import Colab tương thích
+    app.py            # Ghép ứng dụng, router và frontend
+    routes.py         # Endpoint upload / trạng thái / tải file
+    jobs.py           # Kho công việc, khóa GPU, gọi pipeline
+    requirements.txt  # Thư viện backend
+```
+
+Thêm endpoint video ở `backend/routes.py`; thêm nghiệp vụ xử lý job ở `backend/jobs.py`. Chức năng mới như tài khoản hoặc lịch sử có thể tạo module/router riêng rồi đăng ký bằng `app.include_router(...)` trong `backend/app.py`. Frontend chỉ gọi API, không chứa code model. Nếu thêm module backend, bổ sung đường dẫn vào danh sách tải source ở ô Web Colab. Khi chuyển từ cấu trúc cũ, dùng runtime mới để tránh cache module `backend.py` cũ.
