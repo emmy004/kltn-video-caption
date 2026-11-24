@@ -13,7 +13,6 @@
     <header class="page-header">
       <div><p class="eyebrow">KLTN · VIDEO TIẾNG VIỆT</p><h1>Từ video đến bài đăng.</h1>
         <p class="intro">Tạo tiêu đề, hashtag và phụ đề cho khoảnh khắc của bạn.</p></div>
-      <p id="connection-status" class="connection" role="status">Đang kiểm tra kết nối…</p>
     </header>
     <div class="workspace">
       <!-- Chọn tệp, xem trước và bắt đầu một lượt xử lý. -->
@@ -25,6 +24,7 @@
         <input id="video-file" class="file-input" type="file" accept="video/*">
         <video id="video-preview" controls playsinline hidden></video>
         <button id="btn-run" class="button primary" type="button" disabled>Tạo nội dung</button>
+        <button id="btn-cancel" class="button cancel" type="button" hidden>Hủy</button>
         <div class="progress-area" aria-live="polite"><p id="status-text">Chọn video để bắt đầu.</p>
           <p id="elapsed-time" class="muted"></p></div>
       </section>
@@ -34,7 +34,7 @@
         <div id="empty-state" class="empty-state"><span aria-hidden="true">✦</span><h3>Một video, một câu chuyện.</h3>
           <p>Tiêu đề, hashtag và phụ đề sẽ xuất hiện ở đây sau khi xử lý.</p></div>
         <div id="result-card" hidden>
-          <p class="field-label">TIÊU ĐỀ / CAPTION</p><p id="res-caption" class="caption-box"></p>
+          <p class="field-label">TIÊU ĐỀ</p><p id="res-caption" class="caption-box"></p>
           <div id="res-hashtags" class="hashtags"></div>
           <div class="actions"><button id="btn-copy" class="button secondary" type="button">Sao chép bài đăng</button>
             <a id="dl-json" class="button secondary" download="ket_qua.json">Tải kết quả JSON</a>

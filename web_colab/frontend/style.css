@@ -28,6 +28,7 @@ video { width: 100%; max-height: 280px; border-radius: 10px; margin-bottom: 18px
 .button { display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border-radius: 9px; border: 1px solid transparent; cursor: pointer; font-size: .875rem; font-weight: 600; text-decoration: none; }
 .primary { background: #087b77; color: white; width: 100%; font-size: 1rem; }
 .primary:hover { background: #086662; }
+.cancel { width: 100%; margin-top: 10px; color: #a12a22; background: #fff5f4; border-color: #e9bbb7; }
 .secondary { color: #23434a; background: #f5f8f9; border-color: #dbe5e8; }
 .button:disabled { opacity: .5; cursor: default; }
 .button:focus-visible, summary:focus-visible { outline: 3px solid #85c9c0; outline-offset: 3px; }

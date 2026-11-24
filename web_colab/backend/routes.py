@@ -1,9 +1,8 @@
 """API upload, trạng thái và tải kết quả; thêm endpoint video tại đây."""
 import threading
 from pathlib import Path
-from uuid import uuid4
 import cv2
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, File, HTTPException, UploadFile, Request
 from fastapi.responses import JSONResponse, Response
 
 
@@ -13,9 +12,25 @@ def create_video_router(service):
     KHO_CONG_VIEC = service.jobs
     KHOA_LUONG = service.state_lock
 
+    @router.post("/api/video/khoi-tao")
+    def khoi_tao_video():
+        return {"ma": service.create()}  # Cấp mã trước upload để nút Hủy hoạt động từ đầu.
+
+    @router.post("/api/video/{job_id}/huy")
+    def huy_video(job_id: str):
+        if job_id not in KHO_CONG_VIEC:
+            raise HTTPException(404, "Không tìm thấy job")
+        return service.cancel(job_id)
+
     @router.post("/api/video")
-    async def tai_len_video(video: UploadFile = File(...)):
-        job_id = str(uuid4())
+    async def tai_len_video(request: Request, video: UploadFile = File(...), ma: str | None = None):
+        job_id = ma if ma is not None else service.create()
+        with KHOA_LUONG:
+            if job_id not in KHO_CONG_VIEC:
+                raise HTTPException(404, "Không tìm thấy job")
+            if KHO_CONG_VIEC[job_id]["trang_thai"] != "cho_tai_len":
+                raise HTTPException(409, "Công việc đã nhận video hoặc đã hủy")
+            KHO_CONG_VIEC[job_id]["trang_thai"] = "dang_tai_len"  # Không nhận hai upload cho cùng mã.
         job_dir = WEB_UPLOAD_DIR / job_id
         job_dir.mkdir(parents=True, exist_ok=True)
         tep_video = job_dir / (Path(video.filename or "video.mp4").name)
@@ -37,7 +52,13 @@ def create_video_router(service):
             raise HTTPException(400, "Cần video đọc được, thời lượng không quá 60 giây")
 
         with KHOA_LUONG:
+            if KHO_CONG_VIEC[job_id]["trang_thai"] == "da_huy":
+                return JSONResponse({"ma": job_id})  # Người dùng đã hủy trong lúc tệp đang tải.
             KHO_CONG_VIEC[job_id] = {"trang_thai": "dang_xu_ly", "buoc": "Đang xếp hàng...", "ket_qua": None, "loi": None}
+
+        if await request.is_disconnected():
+            service.cancel(job_id)  # Không tự chạy một upload mà trình duyệt đã ngắt.
+            return JSONResponse({"ma": job_id})
 
         threading.Thread(target=service.run, args=(job_id, tep_video, job_dir / "out"), daemon=True).start()
         return JSONResponse({"ma": job_id})
@@ -46,12 +67,15 @@ def create_video_router(service):
     def trang_thai_video(job_id: str):
         if job_id not in KHO_CONG_VIEC:
             raise HTTPException(404, "Không tìm thấy job")
-        return KHO_CONG_VIEC[job_id]
+        with KHOA_LUONG:
+            return dict(KHO_CONG_VIEC[job_id])  # Chụp trạng thái dưới khóa, không trả dict đang bị cập nhật.
 
     @router.get("/api/video/{job_id}/tep/{loai}")
     def tai_ket_qua_tep(job_id: str, loai: str):
         if job_id not in KHO_CONG_VIEC:
             raise HTTPException(404, "Không tìm thấy job")
+        if KHO_CONG_VIEC[job_id]["trang_thai"] != "hoan_thanh":
+            raise HTTPException(409, "Công việc chưa hoàn thành hoặc đã hủy")
         job_dir = WEB_UPLOAD_DIR / job_id / "out"
         if loai == "srt" and (job_dir / "phu_de.srt").is_file():
             return Response((job_dir / "phu_de.srt").read_text(encoding="utf-8"), media_type="text/plain; charset=utf-8",

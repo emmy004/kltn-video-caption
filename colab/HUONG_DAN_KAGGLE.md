@@ -23,7 +23,7 @@ Adapter Whisper cũng nhận thư mục đã giải nén có `adapter_config.jso
 4. Chạy lần lượt ô 1–7 để chuẩn bị thư viện, đường dẫn, prompt và định nghĩa thuật toán. Đây chưa phải bước nạp ba model GPU.
 5. Chạy **ô 8** để nạp và làm nóng model. Chờ báo sẵn sàng, kiểm tra `nvidia-smi`. Nếu lỗi thì dừng tại đó; không mở web với model chưa đầy đủ.
 6. Chạy **ô 9** để mở web. Link HTTPS chỉ được in sau khi backend báo sẵn sàng và tunnel trả địa chỉ. Nếu mạng Kaggle chặn tunnel, xem log trong `/kaggle/working/nhat_ky/cloudflare.log`; dùng ô 10 thử trực tiếp trong notebook.
-7. Upload video ngắn qua web. Xem trước video, tiêu đề, hashtag, phụ đề và thời gian từng bước. Tải SRT/JSON để lưu kết quả. Mỗi lúc chỉ chạy một video; không dùng ô thử trực tiếp đồng thời với web.
+7. Upload video ngắn qua web. Xem trước video, tiêu đề, hashtag, phụ đề và thời gian từng bước. Nút **Hủy** dùng cho tải lên, hàng đợi và suy luận. **Đang hủy…** nghĩa là worker chưa thoát; **Đã hủy** mới cho phép gửi lượt tiếp theo. Tải SRT/JSON để lưu kết quả thành công. Mỗi lúc chỉ chạy một video; không dùng ô thử trực tiếp đồng thời với web.
 8. Khi xong, chạy ô dừng và kết thúc session. Đây là web demo theo phiên, không phải server luôn hoạt động.
 
 ## Phân bố model và thời gian
@@ -80,9 +80,27 @@ Chạy cùng 3–5 video, cùng prompt, giới hạn token và thứ tự ở ha
 
 ## Thuật toán hiện dùng
 
-Âm thanh mono 16 kHz → VAD xác định lời nói → phát hiện chuyển cảnh. Có lời thì Whisper tạo transcript và timestamp. InternVideo lấy 8 frame rải đều trong mỗi đoạn đã chọn, làm mờ mặt rồi sinh mô tả tiếng Anh. Vistral sửa ASR có kiểm tra giữ nghĩa, dịch cảnh và sinh tiêu đề/hashtag theo bốn chủ đề. JSON lưu khoảng hình ảnh đã xem để đối chiếu.
+Âm thanh mono 16 kHz → Silero VAD (threshold 0,5; lời tối thiểu 250 ms; lặng tối thiểu 300 ms) → AdaptiveDetector (threshold 3,0; cảnh tối thiểu 0,6 giây) → hợp nhất master timeline bằng thuật toán trong `src/segmentation/merge.py`. Gộp biên gần 0,4 giây, đoạn quá ngắn 0,8 giây; tỉ lệ lời 0,5; gộp non-speech ngắn dưới 2,5 giây rồi chia đều non-speech dài quá 8 giây.
 
-Thị giác vẫn lấy mẫu tối đa 4 đoạn khi có lời và 7 cảnh khi không lời, không phải toàn bộ timeline trong báo cáo KLTN. Bộ quyết định chèn mô tả vào khoảng lặng chưa có trong nhánh demo này. Không dùng số đo WER của cấu hình beam=5 để đại diện cho notebook beam=2.
+Whisper CT2 FP16 chạy trên vùng speech của master timeline, **beam 5**, `length_penalty=0.8`, `temperature=0`, `condition_on_previous_text=False`, `vad_filter=False` vì đã phân VAD ở trước. Timestamp được cộng về timeline gốc. Không gộp adapter hoặc nạp model lại cho mỗi video. Cấu hình này vẫn khác luồng Transformers/PEFT Bảng 4.2, nên phải đo lại WER, không lấy số bảng cũ làm kết quả web.
+
+Thị giác dùng **mọi đoạn** của timeline, không còn giới hạn 4/7 đoạn. Cửa sổ hình ảnh dài hơn 8 giây được chia đều, mỗi cửa sổ lấy 8 frame 224×224 và làm mờ mặt. Ví dụ 60 giây không lời, không chuyển cảnh → 8 cửa sổ 7,5 giây → 8 lượt InternVideo. Việc chia cửa sổ hình ảnh không cắt transcript lời nói. InternVideo giữ `max_new_tokens=256`, beam 1, `do_sample=False`, phạt lặp 1,1. Bộ quyết định chọn riêng mô tả khoảng lặng của toàn bộ thiết kế KLTN vẫn chưa được triển khai trong demo.
+
+Số lượt InternVideo tăng và Whisper beam tăng có thể làm vượt 100 giây; cần dùng log để đo lại, không bảo đảm thời gian dựa trên bản cũ.
+
+## Tiêu đề và xử lý văn bản
+
+- Hai mẫu tiêu đề của mỗi video lấy từ `ref_captions (2).xlsx`, chỉ dùng **40 video dev**, không lấy caption test. Bản trích có mã video và SHA-256 nguồn ở `colab/mau_tieu_de_dev.json`; notebook nhúng dữ liệu rõ chữ, không cần upload thêm file. Mỗi lượt chọn hai video cùng chủ đề, ưu tiên cùng loại có/không lời và độ gần từ vựng. Đây là ví dụ trong prompt, không huấn luyện lại model.
+- Yêu cầu tiêu đề một câu/cụm hoàn chỉnh, mục tiêu 6–16 từ, tối đa 110 ký tự, bám bằng chứng và đúng tiếng Việt. Cấu trúc không đạt hoặc chứa các lỗi đã quan sát như “đùn nước”, “nửa đứng” sẽ được yêu cầu viết lại một lần; không cắt cứng chuỗi giữa chừng. Nếu vẫn sai thì báo lỗi để kiểm tra. Đây chưa phải bộ kiểm tra mọi lỗi chính tả/ngữ nghĩa tiếng Việt.
+- Không lọc stopword, không bỏ từ “không”, “chưa”, tên riêng hoặc số trong transcript. Chuẩn Unicode NFC và khoảng trắng; giữ nguyên `van_ban_tho` của CT2. Các vùng không lời bị loại ở bước VAD âm thanh, vẫn có thể nhận nhầm và cần kiểm tra chất lượng.
+- Hàm cũ làm sạch caption chỉ giữ dòng đầu và tối đa hai câu. Bản mới giữ các dòng/câu nội dung, bỏ định dạng Markdown, emoji và hashtag khỏi phần tiêu đề. Mô tả cảnh chuẩn hóa khoảng trắng và bỏ tiền tố kiểu “Video cho thấy”, giữ chữ/số có dấu `#` trong nội dung; không dùng bộ lọc hashtag hoặc quy tắc độ dài tiêu đề để cắt mô tả.
+- Bản sửa ASR giữ số và số lần xuất hiện từ phủ định/tình thái, kiểm tra độ tương đồng và tỉ lệ dài 85–115%; không đạt thì **giữ câu gốc**, không xóa câu. JSON lưu `loi_thoai_goc`, `loi_thoai_da_sua`, `nhat_ky_hieu_chinh`, `phan_doan`, `vi_du_dev_da_dung` và tiêu đề thô.
+
+## Hủy và cập nhật phiên chạy
+
+Backend cấp mã trước upload để hủy được từ lúc gửi tệp. Job trong hàng đợi được bỏ mà không chờ GPU. Job đang chạy kiểm tra tín hiệu tại ranh giới bước, giữa các đoạn Whisper, trước/sau mỗi lượt mô tả InternVideo và khi nhận chunk Vistral; không giết phiên Kaggle hoặc giải phóng các model. Một đoạn CT2, lượt InternVideo hoặc bước tiền xử lý đang chạy phải trả quyền điều khiển trước khi xác nhận hủy. Không công bố/tải kết quả một phần của job đã hủy.
+
+Khi cập nhật bản có thay đổi lớp model và backend, dùng **notebook mới trong phiên mới** để tránh instance và module Python cũ còn trong RAM. Thay source trên GitHub không tự cập nhật web đang chạy. Sau khi nạp/làm nóng một lần, các video tiếp theo vẫn dùng lại model trong cùng phiên.
 
 ## Kiểm chứng bản NF4
 

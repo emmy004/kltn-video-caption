@@ -8,6 +8,7 @@ import time
 import unittest
 import hashlib
 import os
+import math
 
 import cv2
 import numpy as np
@@ -37,7 +38,7 @@ class KaggleNotebookTest(unittest.TestCase):
                 calls["vision_load"] += 1
                 self.kiem_dinh_lora = {"so_tensor_khop": 450}
 
-            def mo_ta_doan(self, *args):
+            def mo_ta_doan(self, *args, **kwargs):
                 calls["vision_run"] += 1
                 return "Hands prepare food."
 
@@ -46,7 +47,7 @@ class KaggleNotebookTest(unittest.TestCase):
                 calls["asr_load"] += 1
                 self.model = SimpleNamespace(model=SimpleNamespace(unload_model=lambda: None))
 
-            def nhan_dang(self, *args):
+            def nhan_dang(self, *args, **kwargs):
                 return []
 
         class Language:
@@ -78,7 +79,10 @@ class KaggleNotebookTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             namespace = {
-                "Path": Path, "time": time, "json": json, "cv2": cv2, "np": np, "sf": sf, "os": os,
+                "Path": Path, "time": time, "json": json, "cv2": cv2, "np": np, "sf": sf, "os": os, "math": math,
+                "DO_DAI_DOAN_HINH_TOI_DA": 8.0, "WHISPER_BEAM_SIZE": 5,
+                "chon_vi_du_tieu_de": lambda *args: [{"video_id": "v016"}],
+                "kiem_tra_tieu_de": lambda title: [],
                 "MoHinhInternVideo2": Vision, "MoHinhWhisper": Speech, "MoHinhVistral": Language,
                 "THU_MUC_INTERNVIDEO": root, "THU_MUC_WHISPER": root, "YUNET_PATH": root,
                 "LLAMA_SERVER_BIN": root, "TEP_VISTRAL": root, "THU_MUC_NHAT_KY": root,

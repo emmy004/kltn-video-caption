@@ -2,6 +2,9 @@ let maCongViec = null; // Mã do backend cấp cho video hiện tại.
 let diaChiXemTruoc = null; // URL tạm của video trên máy người dùng.
 let boDemCho = null; // Bộ đếm thời gian chờ trên trình duyệt.
 let batDauCho = 0; // Mốc bắt đầu gửi tệp, khác thời gian xử lý của server.
+let boHuyTaiLen = null; // Hủy kết nối upload khi backend đã nhận yêu cầu hủy.
+let boTheoDoi = null; // Mỗi lúc chỉ giữ một lịch hỏi trạng thái.
+let dangYeuCauHuy = false; // Phân biệt upload bị hủy với lỗi tải tệp.
 const tenChuDe = { am_thuc: 'Ẩm thực', du_lich: 'Du lịch', giao_duc: 'Giáo dục', vlog: 'Vlog', chung: 'Tổng hợp' }; // Đổi mã chủ đề thành nhãn dễ đọc.
 
 function phanTu(id) { // Lấy phần tử giao diện theo mã cố định.
@@ -24,10 +27,9 @@ async function docPhanHoi(response) { // Đọc API và kiểm tra HTTP trước
 async function kiemTraKetNoi() { // Kiểm tra backend và trạng thái model khi mở trang.
   try { // Lỗi kết nối được hiển thị riêng với lỗi xử lý video.
     const data = await docPhanHoi(await fetch('/api/tinh-trang')); // Hỏi đúng backend đang phục vụ trang này.
-    phanTu('connection-status').textContent = data.san_sang ? 'Đã kết nối' : 'Đang chuẩn bị'; // Hiển thị trạng thái từ server.
+    if (!data.san_sang) phanTu('status-text').textContent = 'Model chưa sẵn sàng.'; // Chỉ báo khi người dùng chưa thể xử lý.
     phanTu('btn-run').disabled = !data.san_sang; // Không gửi video khi model chưa sẵn sàng.
   } catch (error) { // Trường hợp tunnel hoặc runtime đã ngắt.
-    phanTu('connection-status').textContent = 'Chưa kết nối'; // Không báo sẵn sàng khi API lỗi.
     phanTu('status-text').textContent = 'Kiểm tra phiên chạy và tải lại trang.'; // Gợi ý thao tác khôi phục kết nối.
     phanTu('btn-run').disabled = true; // Chặn yêu cầu khi chưa có backend.
   } // Kết thúc kiểm tra kết nối.
@@ -49,6 +51,12 @@ async function guiVideo() { // Tải tệp lên và bắt đầu theo dõi công
   if (!video) { phanTu('status-text').textContent = 'Hãy chọn một video.'; return; } // Yêu cầu tệp trước khi gửi.
   if (video.size > 150 * 1024 * 1024) { baoLoi(new Error('Video vượt 150 MB.')); return; } // Kiểm tra kích thước trước upload.
   phanTu('btn-run').disabled = true; // Tránh gửi trùng trong lúc đang xử lý.
+  phanTu('btn-cancel').hidden = false; // Một nút Hủy dùng cho cả upload và suy luận.
+  phanTu('btn-cancel').disabled = true; // Chờ cấp mã công việc trước khi cho phép hủy.
+  phanTu('video-file').disabled = true; // Tránh đổi tệp trong khi job cũ chưa kết thúc.
+  clearTimeout(boTheoDoi); // Bỏ lịch hỏi tiến độ của lượt trước.
+  maCongViec = null; // Chưa có mã của lượt mới.
+  dangYeuCauHuy = false; // Lượt mới chưa có yêu cầu hủy.
   phanTu('status-text').classList.remove('error'); // Xóa màu lỗi của lượt trước.
   phanTu('status-text').textContent = 'Đang tải video lên…'; // Không báo GPU đang chạy khi chỉ mới upload.
   phanTu('result-card').hidden = true; // Ẩn kết quả cũ để tránh nhầm với video mới.
@@ -60,30 +68,76 @@ async function guiVideo() { // Tải tệp lên và bắt đầu theo dõi công
     phanTu('elapsed-time').textContent = 'Đã chờ ' + ((performance.now() - batDauCho) / 1000).toFixed(0) + ' giây, gồm tải lên và xếp hàng.'; // Phân biệt thời gian chờ với thời gian suy luận.
   }, 1000); // Cập nhật mỗi giây.
   try { // Gửi tệp và xử lý lỗi mạng tại một chỗ.
+    const moi = await docPhanHoi(await fetch('/api/video/khoi-tao', { method: 'POST' })); // Có mã trước khi gửi dữ liệu video.
+    maCongViec = moi.ma; // Dùng mã này cho cả upload, hủy và đọc kết quả.
+    phanTu('btn-cancel').disabled = false; // Đã có thể yêu cầu backend hủy.
+    boHuyTaiLen = new AbortController(); // Có thể ngắt truyền tệp sau khi gửi tín hiệu hủy cho server.
     const form = new FormData(); // Tạo payload multipart cho FastAPI UploadFile.
     form.append('video', video); // Tên trường khớp API backend.
-    const data = await docPhanHoi(await fetch('/api/video', { method: 'POST', body: form })); // Gửi video và nhận mã job.
-    maCongViec = data.ma; // Lưu mã công việc đang theo dõi.
+    await docPhanHoi(await fetch('/api/video?ma=' + encodeURIComponent(maCongViec), { method: 'POST', body: form, signal: boHuyTaiLen.signal })); // Upload gắn với mã đã cấp.
+    boHuyTaiLen = null; // Upload đã xong, hủy tiếp theo tác động vào pipeline.
     await theoDoi(maCongViec); // Bắt đầu hỏi tiến độ theo mã vừa nhận.
-  } catch (error) { baoLoi(error); } // Hiện lỗi và mở lại nút gửi.
+  } catch (error) { // Phân biệt ngắt upload có chủ đích với lỗi mạng.
+    boHuyTaiLen = null; // Không giữ controller của kết nối đã kết thúc.
+    if (error.name === 'AbortError' || dangYeuCauHuy) return; // Hàm Hủy đã theo dõi xác nhận từ backend.
+    if (maCongViec) await fetch('/api/video/' + maCongViec + '/huy', { method: 'POST' }).catch(() => {}); // Không để upload lỗi trở thành job chạy ngầm.
+    ketThucLuot(); // Mở lại thao tác chọn video.
+    baoLoi(error); // Hiển thị nguyên nhân tải lên thất bại.
+  } // Kết thúc xử lý upload.
 } // Kết thúc gửi video.
+
+function ketThucLuot() { // Chỉ mở lượt mới sau khi backend có trạng thái cuối.
+  clearInterval(boDemCho); // Không đếm tiếp thời gian đã kết thúc.
+  clearTimeout(boTheoDoi); // Bỏ lịch hỏi trạng thái cũ.
+  phanTu('btn-run').disabled = false; // Cho phép gửi video tiếp theo.
+  phanTu('btn-cancel').hidden = true; // Không hủy một công việc đã kết thúc.
+  phanTu('video-file').disabled = false; // Cho phép chọn tệp mới.
+} // Kết thúc dọn giao diện của lượt xử lý.
+
+async function huyVideo() { // Hủy có xác nhận từ backend, giữ model trong phiên.
+  if (!maCongViec) return; // Mã được cấp trước khi nút Hủy hoạt động.
+  phanTu('btn-cancel').disabled = true; // Không gửi lặp yêu cầu hủy.
+  dangYeuCauHuy = true; // Không hiển thị lỗi upload nếu server từ chối job vừa hủy.
+  phanTu('status-text').textContent = 'Đang hủy…'; // Chưa báo đã hủy khi GPU còn đang xử lý.
+  try { // Giữ nguyên job nếu gửi yêu cầu hủy bị lỗi mạng.
+    await docPhanHoi(await fetch('/api/video/' + maCongViec + '/huy', { method: 'POST' })); // Đặt tín hiệu hủy ở server trước khi ngắt upload.
+    if (boHuyTaiLen) boHuyTaiLen.abort(); // Ngắt upload, không chỉ ngừng bộ đếm trên trang.
+    clearTimeout(boTheoDoi); // Thay lịch cũ bằng lượt kiểm tra xác nhận.
+    await theoDoi(maCongViec); // Chờ trạng thái Đã hủy hoặc hoàn thành nếu lượt vừa xong.
+  } catch (error) { // Người dùng vẫn có thể thử gửi lại yêu cầu hủy.
+    dangYeuCauHuy = false; // Chưa xác nhận được server nhận tín hiệu hủy.
+    phanTu('status-text').textContent = 'Chưa gửi được yêu cầu hủy: ' + error.message; // Không giả báo thành công.
+    phanTu('btn-cancel').disabled = false; // Cho phép thử lại khi mạng ổn định.
+  } // Kết thúc gửi yêu cầu hủy.
+} // Kết thúc hàm Hủy.
 
 async function theoDoi(ma) { // Theo dõi đúng một job cho đến khi xong hoặc lỗi.
   try { // Lỗi tunnel trong lúc chờ cũng phải được báo cho người dùng.
     const job = await docPhanHoi(await fetch('/api/video/' + ma)); // Lấy trạng thái từ backend.
     if (ma !== maCongViec) return; // Bỏ phản hồi cũ nếu người dùng đã chuyển lượt.
-    if (job.trang_thai === 'loi') throw new Error(job.loi); // Giữ nguyên lỗi xử lý của backend.
+    if (job.trang_thai === 'loi') { ketThucLuot(); baoLoi(new Error(job.loi)); return; } // Giữ nguyên lỗi xử lý của backend.
+    if (job.trang_thai === 'da_huy') { // Chỉ xác nhận hủy sau khi server kết thúc lượt xử lý.
+      ketThucLuot(); // Mở lại chọn video và nút tạo nội dung.
+      phanTu('status-text').textContent = 'Đã hủy.'; // Dùng cùng một từ Hủy trên toàn giao diện.
+      phanTu('elapsed-time').textContent = ''; // Không giữ thông báo chờ của job đã hủy.
+      return; // Không hỏi trạng thái nữa.
+    } // Kết thúc nhánh hủy.
     if (job.trang_thai === 'hoan_thanh') { // Chỉ hiện kết quả khi server đã ghi file xong.
       clearInterval(boDemCho); // Dừng đếm thời gian chờ.
       phanTu('elapsed-time').textContent = 'Tổng thời gian chờ: ' + ((performance.now() - batDauCho) / 1000).toFixed(1) + ' giây.'; // Số đo phía trình duyệt.
       hienKetQua(job.ket_qua, ma); // Hiện nội dung, thời gian và đường tải file.
       phanTu('status-text').textContent = 'Đã xử lý xong.'; // Thông báo hoàn tất.
-      phanTu('btn-run').disabled = false; // Cho phép gửi video tiếp theo.
+      ketThucLuot(); // Cho phép gửi video tiếp theo.
       return; // Không tiếp tục polling sau khi hoàn thành.
     } // Kết thúc nhánh hoàn thành.
     phanTu('status-text').textContent = job.buoc || 'Đang chờ xử lý…'; // Hiện giai đoạn thật, không ước lượng tiến độ giả.
-    setTimeout(() => theoDoi(ma), 1200); // Hỏi tiếp sau 1,2 giây, tránh gọi API liên tục.
-  } catch (error) { baoLoi(error); } // Dừng theo dõi khi có lỗi.
+    clearTimeout(boTheoDoi); // Không tạo hai lịch hỏi khi người dùng vừa bấm Hủy.
+    boTheoDoi = setTimeout(() => theoDoi(ma), 1200); // Hỏi tiếp sau 1,2 giây.
+  } catch (error) { // Mất kết nối không đồng nghĩa backend đã hủy.
+    phanTu('status-text').textContent = 'Chưa đọc được trạng thái; đang thử lại…'; // Giữ nút Hủy và trạng thái đang xử lý.
+    clearTimeout(boTheoDoi); // Chỉ có một lần thử lại.
+    boTheoDoi = setTimeout(() => theoDoi(ma), 2000); // Đọc lại trạng thái khi mạng ổn định.
+  } // Kết thúc đọc trạng thái.
 } // Kết thúc theo dõi job.
 
 function hienKetQua(ketQua, ma) { // Hiển thị dữ liệu model bằng nút văn bản an toàn.
@@ -175,4 +229,5 @@ phanTu('btn-copy').addEventListener('click', async () => { // Sao chép bài đ�
   } catch (error) { phanTu('status-text').textContent = 'Không sao chép tự động được; hãy chọn và chép nội dung.'; } // Không đổi kết quả xử lý khi clipboard lỗi.
 }); // Đăng ký xong nút sao chép.
 phanTu('btn-run').addEventListener('click', guiVideo); // Nút chính gửi video lên API.
+phanTu('btn-cancel').addEventListener('click', huyVideo); // Hủy upload hoặc công việc đang chạy.
 kiemTraKetNoi(); // Kiểm tra kết nối một lần khi trang đã tải xong.

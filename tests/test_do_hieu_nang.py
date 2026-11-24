@@ -138,6 +138,24 @@ class MeasurementTest(unittest.TestCase):
             hoi(model, "system", "input")
         self.assertEqual(len(model.cac_luot_do), 1)
 
+    def test_cancellation_in_stream_discards_partial_text_and_records_failure(self):
+        events = [
+            {"choices": [{"delta": {"content": "Đang sinh"}, "finish_reason": None}]},
+            {"choices": [{"delta": {"content": " tiếp"}, "finish_reason": None}]},
+        ]
+        model, hoi = load_hoi(events)
+        checks = []
+
+        def check_cancel():
+            checks.append(True)
+            if len(checks) >= 3:
+                raise RuntimeError("Đã hủy")
+
+        model.kiem_tra_huy = check_cancel
+        with self.assertRaisesRegex(RuntimeError, "Đã hủy"):
+            hoi(model, "system", "input")
+        self.assertIn("Đã hủy", model.cac_luot_do[0]["loi"])
+
     def test_http_error_is_recorded_before_reraising(self):
         model, hoi = load_hoi([], status_error="HTTP 500")
         with self.assertRaisesRegex(RuntimeError, "HTTP 500"):
