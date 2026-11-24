@@ -16,7 +16,7 @@ Dataset nên chứa thư mục model đã giải nén, không chỉ một ZIP mo
 ## Chạy notebook
 
 1. Import notebook vào Kaggle, bật Internet và Accelerator **T4 x2**. Chỉ hai GPU được kiểm tra thực tế bằng `torch.cuda.device_count()` mới hợp lệ.
-2. Trong Secrets thêm `HF_TOKEN` và `GITHUB_TOKEN`, cấp quyền cho notebook. GITHUB_TOKEN là fine-grained token chọn riêng repo `emmy004/kltn-video-caption`, quyền repository **Contents: Read-only**. Không dán token vào cell hoặc gửi vào chat. Tài khoản Hugging Face cần quyền truy cập model gốc nếu dùng nhánh tải mới.
+2. Trong Secrets thêm `HF_TOKEN` và `GITHUB_TOKEN`, cấp quyền cho notebook. Nếu là chủ repo, dùng fine-grained token chọn riêng repo, quyền **Contents: Read-only**. Nếu là collaborator của repo private thuộc tài khoản cá nhân khác, dùng token **classic** của chính tài khoản bạn, scope **repo**; tài khoản phải đã nhận lời mời collaborator. Scope repo rộng hơn quyền đọc một repo, nên chọn thời hạn ngắn và giữ token trong Secrets. Không dán token vào cell hoặc gửi vào chat. Tài khoản Hugging Face cần quyền truy cập model gốc nếu dùng nhánh tải mới.
 3. Add Input Dataset private ở trên.
 4. Chạy lần lượt ô 1–7 để chuẩn bị thư viện, đường dẫn, prompt và định nghĩa thuật toán. Đây chưa phải bước nạp ba model GPU.
 5. Chạy **ô 8** để nạp và làm nóng model. Chờ báo sẵn sàng, kiểm tra `nvidia-smi`. Nếu lỗi thì dừng tại đó; không mở web với model chưa đầy đủ.
@@ -56,4 +56,4 @@ Những kiểm tra đó chưa thay thế đánh giá chất lượng. Cần ch�
 
 ## Source web private, không cần ZIP
 
-Ô 9 dùng GitHub Contents API với quyền đọc để lấy Python/HTML/CSS/JS trực tiếp từ một commit của nhánh main. Token chỉ nằm trong header HTTP, không lưu vào notebook, source hoặc URL. Không cần public repository và không cần upload source qua Dataset. Khi thiếu quyền, notebook báo rõ lỗi GitHub thay vì hiện hộp upload của Colab.
+Ô 9 dùng GitHub Contents API để đọc source để lấy Python/HTML/CSS/JS trực tiếp từ một commit của nhánh main. Token chỉ nằm trong header HTTP, không lưu vào notebook, source hoặc URL. Không cần public repository và không cần upload source qua Dataset. Khi thiếu quyền, notebook báo rõ lỗi GitHub thay vì hiện hộp upload của Colab.
