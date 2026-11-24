@@ -1,3 +1,17 @@
+# Cập nhật sau lỗi RAM/VRAM — đọc trước hướng dẫn cũ
+
+Notebook mới không giữ ba model trên GPU. Mỗi video nạp Whisper CT2 FP16 → giải phóng → InternVideo NF4 → giải phóng → Vistral → giải phóng. Không dùng bản vá chuyển Whisper sang CPU FP32. Link web có thể mở sớm, nhưng video đầu vẫn cần chờ nạp từng model. Số đo mỗi bước bao gồm nạp, không xác nhận dưới 100 giây.
+
+Ô chuẩn bị trọng số tự lưu từng model vào `MyDrive/KLTN_Resources/model_cache/`, có manifest kích thước để nhận diện bản sao đầy đủ. Phiên sau vẫn chạy các ô đầu để cài thư viện, gắn Drive và khôi phục cache; không tải Hugging Face lại nếu cache hợp lệ.
+
+**Cần khoảng 27 GB Drive trống** cho Whisper CT2, InternVideo gốc và Vistral, chưa kể adapter/file khác. Drive miễn phí 15 GB có thể không đủ. Không bật chạy toàn bộ nếu bạn chưa có đủ dung lượng. Lưu NF4 InternVideo trực tiếp chưa được triển khai/kiểm chứng, nên cache InternVideo vẫn khoảng 19,4 GB. Cache kích thước không thay thế kiểm chứng hash.
+
+Runtime đã bị xóa thì dữ liệu trong đó không thể sao lưu lại. Cần chờ được cấp GPU mới để chạy lại; sửa notebook không phục hồi quota GPU. Tải notebook mới, không cần dán các cell vá của phiên cũ.
+
+Các hướng dẫn bên dưới về giữ sẵn ba model đã bị thay thế bởi chế độ tuần tự ở trên. Cách upload ZIP source web, mở link, CLI và tải kết quả không đổi.
+
+---
+
 # Chạy notebook mục tiêu 100 giây
 
 Dùng `kltn-video-caption/colab/Xu_ly_video_tren_Colab.ipynb`. Bản trong `D:/KLTN/goi_colab` là bản khác, không sửa lần này.
