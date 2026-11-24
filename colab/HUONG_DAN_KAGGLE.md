@@ -13,6 +13,8 @@ Tạo Dataset **private**, thêm các tài nguyên bạn có:
 
 Dataset nên chứa thư mục model đã giải nén, không chỉ một ZIP model. Dataset không tự đồng bộ Google Drive. Nếu có nhiều bản cùng loại, điền `DUONG_DAN_WHISPER`, `DUONG_DAN_INTERNVIDEO`, `DUONG_DAN_VISTRAL`  ở ô 1, ví dụ `Path('/kaggle/input/ten-dataset/whisper_ct2_fp16')`.
 
+Adapter Whisper cũng nhận thư mục đã giải nén có `adapter_config.json` và `adapter_model.safetensors`. Nếu Input hiện các file này thay cho ZIP, ở ô 1 điền `DUONG_DAN_ADAPTER_ZIP = Path('/kaggle/input/datasets/trandat0000/whisper-cv27-adapter')`. Tên biến được giữ để tương thích, nhưng nhận cả thư mục lẫn ZIP. Để `None` thì tự tìm; code chép adapter sang ổ tạm trước khi sửa cấu hình, không ghi vào Input. Không gán thư mục LoRA này vào `DUONG_DAN_WHISPER`, vì biến đó dành cho Whisper CT2 đã chuyển đổi.
+
 ## Chạy notebook
 
 1. Import notebook vào Kaggle, bật Internet và Accelerator **T4 x2**. Chỉ hai GPU được kiểm tra thực tế bằng `torch.cuda.device_count()` mới hợp lệ.
