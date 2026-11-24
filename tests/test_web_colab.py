@@ -2,12 +2,14 @@
 import tempfile
 import time
 import unittest
+import threading
 from pathlib import Path
 
 import cv2
 import numpy as np
 from fastapi.testclient import TestClient
 from web_colab.backend import create_app
+from web_colab.backend.jobs import JobService
 
 
 class Pipeline:
@@ -29,6 +31,7 @@ class WebTest(unittest.TestCase):
                 writer.write(np.zeros((32, 32, 3), dtype=np.uint8))
             writer.release()
             with TestClient(create_app(Pipeline(), root)) as client:
+                self.assertTrue(client.get("/api/tinh-trang").json()["san_sang"])
                 for route in ["/", "/static/style.css", "/static/app.js"]:
                     self.assertEqual(client.get(route).status_code, 200)
                 response = client.post("/api/video", files={"video": ("input.avi", video.read_bytes())})
@@ -41,9 +44,48 @@ class WebTest(unittest.TestCase):
                     time.sleep(0.01)
                 self.assertEqual(state["trang_thai"], "hoan_thanh", state)
                 self.assertEqual(client.get(f"/api/video/{job}/tep/json").json()["caption"], "test")
+                self.assertIn("hang_doi", client.get(f"/api/video/{job}/tep/json").json()["thoi_gian"])
                 self.assertIn("test", client.get(f"/api/video/{job}/tep/srt").text)
                 self.assertEqual(client.get("/api/video/unknown/tep/json").status_code, 404)
                 self.assertEqual(client.post("/api/video", files={"video": ("bad.mp4", b"invalid")}).status_code, 400)
+
+    def test_jobs_never_run_gpu_pipeline_concurrently(self):
+        first_started = threading.Event()
+        release_first = threading.Event()
+        running = []
+
+        class SerialPipeline(Pipeline):
+            active = 0
+            maximum = 0
+
+            def xu_ly(self, video, output, progress):
+                self.active += 1
+                self.maximum = max(self.maximum, self.active)
+                running.append(video.name)
+                if video.name == "first.mp4":
+                    first_started.set()
+                    release_first.wait(timeout=5)
+                result = super().xu_ly(video, output, progress)
+                self.active -= 1
+                return result
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            pipeline = SerialPipeline()
+            service = JobService(pipeline, root)
+            service.jobs = {name: {} for name in ["first", "second"]}
+            first = threading.Thread(target=service.run, args=("first", root / "first.mp4", root / "first"))
+            second = threading.Thread(target=service.run, args=("second", root / "second.mp4", root / "second"))
+            first.start()
+            self.assertTrue(first_started.wait(timeout=5))
+            second.start()
+            release_first.set()
+            first.join(timeout=5)
+            second.join(timeout=5)
+            self.assertFalse(first.is_alive() or second.is_alive())
+            self.assertEqual(pipeline.maximum, 1)
+            self.assertEqual(running, ["first.mp4", "second.mp4"])
+            self.assertTrue(all(job["trang_thai"] == "hoan_thanh" for job in service.jobs.values()))
 
 
 if __name__ == "__main__":

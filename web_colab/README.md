@@ -1,5 +1,9 @@
 # Web Colab cho KLTN
 
+Notebook Kaggle T4 x2: `colab/Xu_ly_video_tren_Kaggle.ipynb`. Hướng dẫn Input, nạp model một lần và mở web: `colab/HUONG_DAN_KAGGLE.md`. Hai notebook dùng chung frontend/backend; backend nhận pipeline từ notebook, không tự chọn GPU.
+
+API `/api/tinh-trang` báo model đã sẵn sàng. Giao diện hiển thị xem trước video, tổng thời gian xử lý, thời gian mỗi bước và hàng đợi; các số đo được giữ trong JSON tải về. Bộ đếm chờ trên trình duyệt là số đo riêng gồm cả tải lên và mạng.
+
 Frontend: `frontend/index.html`, `style.css`, `app.js`. Backend: `backend/`.
 Backend nhận pipeline qua `create_app(pipeline, work_dir)`; model không được nạp trong tầng HTTP.
 

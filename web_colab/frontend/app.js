@@ -1,82 +1,136 @@
-let currentJobId = null;
-async function guiVideoRequest() {
-  const f = document.getElementById('video-file').files[0];
-  if (!f) { alert('Hãy chọn một tệp video trước!'); return; }
-  document.getElementById('btn-run').disabled = true;
-  document.getElementById('result-card').style.display = 'none';
-  document.getElementById('status-text').innerText = 'Đang tải video lên Colab...';
+let maCongViec = null; // Mã do backend cấp cho video hiện tại.
+let diaChiXemTruoc = null; // URL tạm của video trên máy người dùng.
+let boDemCho = null; // Bộ đếm thời gian chờ trên trình duyệt.
+let batDauCho = 0; // Mốc bắt đầu gửi tệp, khác thời gian xử lý của server.
+const tenChuDe = { am_thuc: 'Ẩm thực', du_lich: 'Du lịch', giao_duc: 'Giáo dục', vlog: 'Vlog', chung: 'Tổng hợp' }; // Đổi mã chủ đề thành nhãn dễ đọc.
 
-  const fd = new FormData();
-  fd.append('video', f);
-  const res = await fetch('/api/video', { method: 'POST', body: fd });
-  const data = await res.json();
-  if (!res.ok) {
-    document.getElementById('status-text').innerText = 'Lỗi: ' + (data.detail || 'Không gửi được video');
-    document.getElementById('btn-run').disabled = false;
-    return;
-  }
-  currentJobId = data.ma;
-  theoDoi();
-}
+function phanTu(id) { // Lấy phần tử giao diện theo mã cố định.
+  return document.getElementById(id); // Trả phần tử để đọc hoặc hiển thị dữ liệu.
+} // Kết thúc hàm lấy phần tử.
 
-async function theoDoiRequest() {
-  if (!currentJobId) return;
-  const res = await fetch('/api/video/' + currentJobId);
-  const job = await res.json();
-  if (job.trang_thai === 'hoan_thanh') {
-    hienKetQua(job.ket_qua);
-    document.getElementById('btn-run').disabled = false;
-    document.getElementById('status-text').innerText = 'Hoàn thành!';
-    return;
-  }
-  if (job.trang_thai === 'loi') {
-    document.getElementById('status-text').innerText = 'Lỗi xử lý: ' + job.loi;
-    document.getElementById('btn-run').disabled = false;
-    return;
-  }
-  document.getElementById('status-text').innerText = 'Đang chạy: ' + job.buoc;
-  setTimeout(theoDoi, 1200);
-}
+function baoLoi(error) { // Hiển thị lỗi HTTP, mạng hoặc xử lý video.
+  clearInterval(boDemCho); // Dừng bộ đếm vì lượt theo dõi đã kết thúc.
+  phanTu('status-text').textContent = 'Không xử lý được: ' + error.message; // Giữ nguyên thông báo để người dùng biết nguyên nhân.
+  phanTu('status-text').classList.add('error'); // Dùng màu riêng cho trạng thái lỗi.
+  phanTu('btn-run').disabled = false; // Cho phép thử lại sau khi kiểm tra lỗi.
+} // Kết thúc xử lý lỗi.
 
-function hienKetQua(kq) {
-  document.getElementById('result-card').style.display = 'block';
-  document.getElementById('res-topic').innerText = kq.phan_loai?.chu_de || 'chung';
-  document.getElementById('res-time').innerText = 'Thời gian: ' + (kq.thoi_gian?.xu_ly || 0) + ' giây';
-  document.getElementById('res-caption').innerText = kq.caption || kq.mo_ta || '';
-  const htDiv = document.getElementById('res-hashtags');
-  htDiv.innerHTML = '';
-  (kq.hashtag || []).forEach(h => {
-    const sp = document.createElement('span');
-    sp.className = 'tag';
-    sp.innerText = h;
-    htDiv.appendChild(sp);
-  });
-  const ol = document.getElementById('res-subs');
-  ol.innerHTML = '';
-  (kq.phu_de || []).forEach(s => {
-    const li = document.createElement('li');
-    li.textContent = `${s.bat_dau.toFixed(2)}s - ${s.ket_thuc.toFixed(2)}s: ${s.noi_dung}`;
-    ol.appendChild(li);
-  });
-  document.getElementById('dl-srt').href = '/api/video/' + currentJobId + '/tep/srt';
-  document.getElementById('dl-json').href = '/api/video/' + currentJobId + '/tep/json';
-}
+async function docPhanHoi(response) { // Đọc API và kiểm tra HTTP trước khi dùng dữ liệu.
+  const data = await response.json(); // Giải mã JSON do backend trả về.
+  if (!response.ok) throw new Error(data.detail || 'Server trả lỗi ' + response.status); // Không coi phản hồi lỗi là kết quả hợp lệ.
+  return data; // Trả dữ liệu đã qua kiểm tra HTTP.
+} // Kết thúc đọc phản hồi.
 
-function saoChepCaption() {
-  const cap = document.getElementById('res-caption').innerText;
-  const tags = Array.from(document.querySelectorAll('#res-hashtags .tag')).map(e => e.innerText).join(' ');
-  navigator.clipboard.writeText(cap + '\n' + tags);
-  alert('Đã sao chép tiêu đề và hashtag!');
-}
+async function kiemTraKetNoi() { // Kiểm tra backend và trạng thái model khi mở trang.
+  try { // Lỗi kết nối được hiển thị riêng với lỗi xử lý video.
+    const data = await docPhanHoi(await fetch('/api/tinh-trang')); // Hỏi đúng backend đang phục vụ trang này.
+    phanTu('connection-status').textContent = data.san_sang ? 'Đã kết nối' : 'Đang chuẩn bị'; // Hiển thị trạng thái từ server.
+    phanTu('btn-run').disabled = !data.san_sang; // Không gửi video khi model chưa sẵn sàng.
+  } catch (error) { // Trường hợp tunnel hoặc runtime đã ngắt.
+    phanTu('connection-status').textContent = 'Chưa kết nối'; // Không báo sẵn sàng khi API lỗi.
+    phanTu('status-text').textContent = 'Kiểm tra phiên chạy và tải lại trang.'; // Gợi ý thao tác khôi phục kết nối.
+    phanTu('btn-run').disabled = true; // Chặn yêu cầu khi chưa có backend.
+  } // Kết thúc kiểm tra kết nối.
+} // Kết thúc hàm trạng thái.
 
-// Lỗi mạng/tunnel phải hiện trên giao diện và cho phép thử lại.
-function baoLoiMang(error) {
-  document.getElementById('status-text').textContent = 'Mất kết nối Colab: ' + error.message;
-  document.getElementById('btn-run').disabled = false;
-}
-async function guiVideo() {
-  try { await guiVideoRequest(); } catch (error) { baoLoiMang(error); }
-}
-async function theoDoi() {
-  try { await theoDoiRequest(); } catch (error) { baoLoiMang(error); }
-}
+phanTu('video-file').addEventListener('change', () => { // Cập nhật tên và xem trước sau khi chọn tệp.
+  const video = phanTu('video-file').files[0]; // Đọc một tệp đang được chọn.
+  if (diaChiXemTruoc) URL.revokeObjectURL(diaChiXemTruoc); // Giải phóng URL của tệp chọn trước đó.
+  phanTu('video-preview').hidden = !video; // Chỉ hiện trình phát khi có video.
+  phanTu('file-name').textContent = video ? video.name : 'MP4, MOV hoặc WebM'; // Hiển thị tên thật bằng textContent.
+  if (video) { // Tạo URL cục bộ, chưa upload video lên server.
+    diaChiXemTruoc = URL.createObjectURL(video); // Tạo địa chỉ tạm để trình duyệt phát video.
+    phanTu('video-preview').src = diaChiXemTruoc; // Gán video vào trình phát.
+  } // Kết thúc cập nhật xem trước.
+}); // Đăng ký xong sự kiện chọn tệp.
+
+async function guiVideo() { // Tải tệp lên và bắt đầu theo dõi công việc.
+  const video = phanTu('video-file').files[0]; // Lấy video được chọn.
+  if (!video) { phanTu('status-text').textContent = 'Hãy chọn một video.'; return; } // Yêu cầu tệp trước khi gửi.
+  if (video.size > 150 * 1024 * 1024) { baoLoi(new Error('Video vượt 150 MB.')); return; } // Kiểm tra kích thước trước upload.
+  phanTu('btn-run').disabled = true; // Tránh gửi trùng trong lúc đang xử lý.
+  phanTu('status-text').classList.remove('error'); // Xóa màu lỗi của lượt trước.
+  phanTu('status-text').textContent = 'Đang tải video lên…'; // Không báo GPU đang chạy khi chỉ mới upload.
+  phanTu('result-card').hidden = true; // Ẩn kết quả cũ để tránh nhầm với video mới.
+  phanTu('res-topic').hidden = true; // Ẩn nhãn chủ đề cũ.
+  phanTu('empty-state').hidden = false; // Giữ vùng kết quả trong trạng thái chờ.
+  batDauCho = performance.now(); // Ghi mốc chờ trên trình duyệt.
+  clearInterval(boDemCho); // Dọn bộ đếm cũ nếu lượt trước bị ngắt.
+  boDemCho = setInterval(() => { // Cập nhật thời gian chờ, không giả lập phần trăm hoàn thành.
+    phanTu('elapsed-time').textContent = 'Đã chờ ' + ((performance.now() - batDauCho) / 1000).toFixed(0) + ' giây, gồm tải lên và xếp hàng.'; // Phân biệt thời gian chờ với thời gian suy luận.
+  }, 1000); // Cập nhật mỗi giây.
+  try { // Gửi tệp và xử lý lỗi mạng tại một chỗ.
+    const form = new FormData(); // Tạo payload multipart cho FastAPI UploadFile.
+    form.append('video', video); // Tên trường khớp API backend.
+    const data = await docPhanHoi(await fetch('/api/video', { method: 'POST', body: form })); // Gửi video và nhận mã job.
+    maCongViec = data.ma; // Lưu mã công việc đang theo dõi.
+    await theoDoi(maCongViec); // Bắt đầu hỏi tiến độ theo mã vừa nhận.
+  } catch (error) { baoLoi(error); } // Hiện lỗi và mở lại nút gửi.
+} // Kết thúc gửi video.
+
+async function theoDoi(ma) { // Theo dõi đúng một job cho đến khi xong hoặc lỗi.
+  try { // Lỗi tunnel trong lúc chờ cũng phải được báo cho người dùng.
+    const job = await docPhanHoi(await fetch('/api/video/' + ma)); // Lấy trạng thái từ backend.
+    if (ma !== maCongViec) return; // Bỏ phản hồi cũ nếu người dùng đã chuyển lượt.
+    if (job.trang_thai === 'loi') throw new Error(job.loi); // Giữ nguyên lỗi xử lý của backend.
+    if (job.trang_thai === 'hoan_thanh') { // Chỉ hiện kết quả khi server đã ghi file xong.
+      clearInterval(boDemCho); // Dừng đếm thời gian chờ.
+      phanTu('elapsed-time').textContent = 'Tổng thời gian chờ: ' + ((performance.now() - batDauCho) / 1000).toFixed(1) + ' giây.'; // Số đo phía trình duyệt.
+      hienKetQua(job.ket_qua, ma); // Hiện nội dung, thời gian và đường tải file.
+      phanTu('status-text').textContent = 'Đã xử lý xong.'; // Thông báo hoàn tất.
+      phanTu('btn-run').disabled = false; // Cho phép gửi video tiếp theo.
+      return; // Không tiếp tục polling sau khi hoàn thành.
+    } // Kết thúc nhánh hoàn thành.
+    phanTu('status-text').textContent = job.buoc || 'Đang chờ xử lý…'; // Hiện giai đoạn thật, không ước lượng tiến độ giả.
+    setTimeout(() => theoDoi(ma), 1200); // Hỏi tiếp sau 1,2 giây, tránh gọi API liên tục.
+  } catch (error) { baoLoi(error); } // Dừng theo dõi khi có lỗi.
+} // Kết thúc theo dõi job.
+
+function hienKetQua(ketQua, ma) { // Hiển thị dữ liệu model bằng nút văn bản an toàn.
+  phanTu('empty-state').hidden = true; // Bỏ phần chờ khi đã có kết quả.
+  phanTu('result-card').hidden = false; // Mở vùng nội dung và số đo.
+  phanTu('res-topic').hidden = false; // Mở nhãn chủ đề.
+  phanTu('res-topic').textContent = tenChuDe[ketQua.phan_loai?.chu_de] || 'Tổng hợp'; // Đổi mã thành tiếng Việt.
+  phanTu('res-caption').textContent = ketQua.caption || ketQua.mo_ta || ''; // Không đưa caption vào innerHTML.
+  phanTu('res-hashtags').replaceChildren(); // Xóa hashtag của lượt trước.
+  for (const hashtag of ketQua.hashtag || []) { // Hiện từng hashtag theo thứ tự backend trả về.
+    const the = document.createElement('span'); // Tạo nhãn hashtag.
+    the.className = 'tag'; // Áp kiểu hiển thị chung.
+    the.textContent = hashtag; // Model chỉ được tạo nội dung chữ.
+    phanTu('res-hashtags').appendChild(the); // Đưa nhãn vào danh sách.
+  } // Kết thúc danh sách hashtag.
+  const thoiGian = ketQua.thoi_gian || {}; // Đọc số đo theo giây từ pipeline.
+  phanTu('res-time').textContent = Number.isFinite(thoiGian.xu_ly) ? thoiGian.xu_ly.toFixed(2) + ' giây' : 'Chưa có số đo'; // Không thay số đo thiếu bằng 0.
+  phanTu('stage-times').replaceChildren(); // Xóa số đo cũ.
+  const cacBuoc = [['vad_scene', 'Phân đoạn'], ['whisper', 'Nhận dạng lời nói'], ['internvideo', 'Mô tả hình ảnh'], ['vistral', 'Tổng hợp nội dung'], ['hang_doi', 'Chờ trong hàng đợi']]; // Nhãn tương ứng khóa JSON.
+  for (const [khoa, nhan] of cacBuoc) { // Chỉ hiển thị số đo thực sự có trong kết quả.
+    if (!Number.isFinite(thoiGian[khoa])) continue; // Bỏ giai đoạn không được đo.
+    const muc = document.createElement('div'); // Nhóm tên giai đoạn với số giây.
+    const ten = document.createElement('dt'); // Tạo nhãn giai đoạn.
+    const giaTri = document.createElement('dd'); // Tạo ô giá trị.
+    ten.textContent = nhan; // Gán nhãn dễ đọc.
+    giaTri.textContent = thoiGian[khoa].toFixed(2) + ' giây'; // Làm tròn hiển thị, giữ nguyên dữ liệu gốc.
+    muc.append(ten, giaTri); // Ghép tên và giá trị.
+    phanTu('stage-times').appendChild(muc); // Thêm giai đoạn vào bảng số đo.
+  } // Kết thúc hiển thị thời gian.
+  phanTu('res-subs').replaceChildren(); // Xóa phụ đề cũ.
+  for (const phuDe of ketQua.phu_de || []) { // Duyệt các đoạn phụ đề của video mới.
+    const dong = document.createElement('li'); // Mỗi đoạn là một dòng danh sách.
+    const moc = document.createElement('time'); // Mốc thời gian hiển thị riêng.
+    moc.textContent = Number(phuDe.bat_dau).toFixed(2) + ' – ' + Number(phuDe.ket_thuc).toFixed(2) + ' giây'; // Hiện khoảng thời gian của đoạn.
+    dong.append(moc, document.createTextNode(phuDe.noi_dung || '')); // Hiện chữ, không thực thi HTML do model sinh.
+    phanTu('res-subs').appendChild(dong); // Thêm vào phần xem phụ đề.
+  } // Kết thúc danh sách phụ đề.
+  phanTu('dl-srt').href = '/api/video/' + ma + '/tep/srt'; // Tải đúng SRT của job này.
+  phanTu('dl-json').href = '/api/video/' + ma + '/tep/json'; // Tải đúng JSON của job này.
+} // Kết thúc hiển thị kết quả.
+
+phanTu('btn-copy').addEventListener('click', async () => { // Sao chép bài đăng để dùng trên mạng xã hội.
+  try { // Clipboard có thể bị trình duyệt từ chối.
+    const hashtags = Array.from(phanTu('res-hashtags').children, the => the.textContent).join(' '); // Ghép các hashtag đang hiển thị.
+    await navigator.clipboard.writeText(phanTu('res-caption').textContent + '\n' + hashtags); // Sao chép caption cùng hashtag.
+    phanTu('status-text').textContent = 'Đã sao chép bài đăng.'; // Báo thành công sau khi ghi clipboard.
+  } catch (error) { phanTu('status-text').textContent = 'Không sao chép tự động được; hãy chọn và chép nội dung.'; } // Không đổi kết quả xử lý khi clipboard lỗi.
+}); // Đăng ký xong nút sao chép.
+phanTu('btn-run').addEventListener('click', guiVideo); // Nút chính gửi video lên API.
+kiemTraKetNoi(); // Kiểm tra kết nối một lần khi trang đã tải xong.
