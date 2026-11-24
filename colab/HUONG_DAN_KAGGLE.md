@@ -86,6 +86,8 @@ Thị giác vẫn lấy mẫu tối đa 4 đoạn khi có lời và 7 cảnh khi
 
 ## Kiểm chứng bản NF4
 
+Cảnh báo dài `Some weights ... were not used when initializing` được lưu trong `/kaggle/working/nhat_ky/internvideo_trong_so.log` thay vì in danh sách tensor lên màn hình. Các lỗi khác và kết quả kiểm định LoRA vẫn hiển thị. Nếu không ghi được log, cảnh báo gốc vẫn hiện để không mất thông tin.
+
 Loader kiểm tra cấu hình kiến trúc, lỗi thiếu trọng số nền, số lớp 4-bit và đủ 450 tensor LoRA. LoRA dùng dtype trong checkpoint, tránh sai fingerprint do FP32 chuyển thành FP16. Có fingerprint thì đối chiếu trước nạp. Không chỉnh dữ liệu trong Dataset chỉ đọc, không tự thay checkpoint bằng một model khác khi lỗi.
 
 Những kiểm tra đó chưa thay thế đánh giá chất lượng. Cần chạy video thật, kiểm tra nội dung mô tả, tiêu đề, hashtag và phụ đề. Các bài kiểm tra trên máy phát triển chỉ xác minh cấu trúc, tái sử dụng model và API với model giả; không xác nhận hiệu năng GPU hoặc tính đúng toàn bộ trọng số lượng tử hóa.
