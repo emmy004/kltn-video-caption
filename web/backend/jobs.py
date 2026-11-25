@@ -88,3 +88,26 @@ class JobService:
                 self.gpu_lock.release()  # Giữ model, nhả lượt chạy cho video tiếp theo.
             with self.state_lock:
                 self.running.discard(job_id)
+
+    def regenerate_title(self, job_id: str) -> dict:
+        """Tạo lại tiêu đề và hashtag từ ngữ cảnh đã trích xuất, tuần tự qua khóa GPU."""
+        with self.state_lock:
+            job = self.jobs[job_id]
+            if job["trang_thai"] != "hoan_thanh":
+                raise RuntimeError("Công việc chưa hoàn thành hoặc đã hủy")
+        tao_lai = getattr(self.pipeline, "tao_lai_tieu_de", None)
+        if not callable(tao_lai):
+            raise NotImplementedError("Pipeline hiện tại chưa hỗ trợ tạo lại tiêu đề")
+        out_dir = self.upload_dir / job_id / "out"
+        with self.gpu_lock:
+            kq_moi = tao_lai(out_dir)
+            with self.state_lock:
+                cu = self.jobs[job_id].get("ket_qua") or {}
+                hang_doi = (cu.get("thoi_gian") or {}).get("hang_doi")
+                if hang_doi is not None:
+                    kq_moi.setdefault("thoi_gian", {})["hang_doi"] = hang_doi
+                (out_dir / "ket_qua.json").write_text(
+                    json.dumps(kq_moi, ensure_ascii=False, indent=2), encoding="utf-8"
+                )
+                self.jobs[job_id]["ket_qua"] = kq_moi
+                return dict(kq_moi)

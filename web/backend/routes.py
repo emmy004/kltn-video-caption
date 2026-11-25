@@ -85,4 +85,18 @@ def create_video_router(service):
                             headers={"Content-Disposition": 'attachment; filename="ket_qua.json"'})
         raise HTTPException(404, "Chưa có tệp kết quả")
 
+    @router.post("/api/video/{job_id}/tao-lai-tieu-de")
+    def tao_lai_tieu_de(job_id: str):
+        if job_id not in KHO_CONG_VIEC:
+            raise HTTPException(404, "Không tìm thấy job")
+        try:
+            kq_moi = service.regenerate_title(job_id)
+            return {"ma": job_id, "ket_qua": kq_moi}
+        except NotImplementedError as loi:
+            raise HTTPException(501, str(loi))
+        except RuntimeError as loi:
+            raise HTTPException(409, str(loi))
+        except Exception as loi:
+            raise HTTPException(500, f"Không tạo lại được tiêu đề: {loi}")
+
     return router

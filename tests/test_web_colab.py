@@ -48,6 +48,39 @@ class WebTest(unittest.TestCase):
                 self.assertIn("test", client.get(f"/api/video/{job}/tep/srt").text)
                 self.assertEqual(client.get("/api/video/unknown/tep/json").status_code, 404)
                 self.assertEqual(client.post("/api/video", files={"video": ("bad.mp4", b"invalid")}).status_code, 400)
+                self.assertEqual(client.post(f"/api/video/{job}/tao-lai-tieu-de").status_code, 501)
+
+    def test_regenerate_title_endpoint_updates_result_and_json(self):
+        class RegenPipeline(Pipeline):
+            def tao_lai_tieu_de(self, out_dir):
+                return {
+                    "caption": "Tiêu đề mới thu hút hơn",
+                    "hashtag": ["#amthuc", "#trainghiem"],
+                    "lich_su_tieu_de": ["test", "Tiêu đề mới thu hút hơn"],
+                    "thoi_gian": {"xu_ly": 0.01, "tao_lai_tieu_de": 0.02},
+                }
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            video = root / "input.avi"
+            writer = cv2.VideoWriter(str(video), cv2.VideoWriter_fourcc(*"MJPG"), 10, (32, 32))
+            for _ in range(10):
+                writer.write(np.zeros((32, 32, 3), dtype=np.uint8))
+            writer.release()
+            with TestClient(create_app(RegenPipeline(), root)) as client:
+                unstarted = client.post("/api/video/khoi-tao").json()["ma"]
+                self.assertEqual(client.post(f"/api/video/{unstarted}/tao-lai-tieu-de").status_code, 409)
+                self.assertEqual(client.post("/api/video/khong-ton-tai/tao-lai-tieu-de").status_code, 404)
+                job = client.post("/api/video", files={"video": ("input.avi", video.read_bytes())}).json()["ma"]
+                for _ in range(100):
+                    if client.get(f"/api/video/{job}").json()["trang_thai"] == "hoan_thanh":
+                        break
+                    time.sleep(0.01)
+                regen = client.post(f"/api/video/{job}/tao-lai-tieu-de")
+                self.assertEqual(regen.status_code, 200)
+                self.assertEqual(regen.json()["ket_qua"]["caption"], "Tiêu đề mới thu hút hơn")
+                self.assertEqual(client.get(f"/api/video/{job}/tep/json").json()["caption"], "Tiêu đề mới thu hút hơn")
+                self.assertIn("hang_doi", client.get(f"/api/video/{job}/tep/json").json()["thoi_gian"])
 
     def test_jobs_never_run_gpu_pipeline_concurrently(self):
         first_started = threading.Event()
