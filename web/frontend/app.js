@@ -6,7 +6,6 @@ let batDauCho = 0; // Mốc bắt đầu gửi tệp, khác thời gian xử lý
 let boHuyTaiLen = null; // Hủy kết nối upload khi backend đã nhận yêu cầu hủy.
 let boTheoDoi = null; // Mỗi lúc chỉ giữ một lịch hỏi trạng thái.
 let dangYeuCauHuy = false; // Phân biệt upload bị hủy với lỗi tải tệp.
-const tenChuDe = { am_thuc: 'Ẩm thực', du_lich: 'Du lịch', giao_duc: 'Giáo dục', vlog: 'Vlog', chung: 'Tổng hợp' }; // Đổi mã chủ đề thành nhãn dễ đọc.
 
 function phanTu(id) { // Lấy phần tử giao diện theo mã cố định.
   return document.getElementById(id); // Trả phần tử để đọc hoặc hiển thị dữ liệu.
@@ -61,7 +60,6 @@ async function guiVideo() { // Tải tệp lên và bắt đầu theo dõi công
   phanTu('status-text').classList.remove('error'); // Xóa màu lỗi của lượt trước.
   phanTu('status-text').textContent = 'Đang tải video lên…'; // Không báo GPU đang chạy khi chỉ mới upload.
   phanTu('result-card').hidden = true; // Ẩn kết quả cũ để tránh nhầm với video mới.
-  phanTu('res-topic').hidden = true; // Ẩn nhãn chủ đề cũ.
   phanTu('empty-state').hidden = false; // Giữ vùng kết quả trong trạng thái chờ.
   batDauCho = performance.now(); // Ghi mốc chờ trên trình duyệt.
   clearInterval(boDemCho); // Dọn bộ đếm cũ nếu lượt trước bị ngắt.
@@ -148,8 +146,6 @@ function hienKetQua(ketQua, ma) { // Hiển thị dữ liệu model bằng nút 
   phanTu('btn-regen').hidden = false;
   phanTu('btn-regen').disabled = false;
   phanTu('btn-regen').textContent = 'Tạo lại tiêu đề';
-  phanTu('res-topic').hidden = false; // Mở nhãn chủ đề.
-  phanTu('res-topic').textContent = tenChuDe[ketQua.phan_loai?.chu_de] || 'Tổng hợp'; // Đổi mã thành tiếng Việt.
   phanTu('res-caption').textContent = ketQua.caption || ketQua.mo_ta || ''; // Không đưa caption vào innerHTML.
   phanTu('res-hashtags').replaceChildren(); // Xóa hashtag của lượt trước.
   for (const hashtag of ketQua.hashtag || []) { // Hiện từng hashtag theo thứ tự backend trả về.

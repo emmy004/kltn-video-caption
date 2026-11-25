@@ -33,7 +33,10 @@ class WebTest(unittest.TestCase):
             with TestClient(create_app(Pipeline(), root)) as client:
                 self.assertTrue(client.get("/api/tinh-trang").json()["san_sang"])
                 for route in ["/", "/static/style.css", "/static/app.js"]:
-                    self.assertEqual(client.get(route).status_code, 200)
+                    resp = client.get(route)
+                    self.assertEqual(resp.status_code, 200)
+                    self.assertNotIn("res-topic", resp.text)
+                    self.assertNotIn("tenChuDe", resp.text)
                 response = client.post("/api/video", files={"video": ("input.avi", video.read_bytes())})
                 self.assertEqual(response.status_code, 200)
                 job = response.json()["ma"]
