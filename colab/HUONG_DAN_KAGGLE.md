@@ -13,7 +13,7 @@ Tạo Dataset **private**, thêm các tài nguyên bạn có:
 
 Dataset nên chứa thư mục model đã giải nén, không chỉ một ZIP model. Dataset không tự đồng bộ Google Drive. Nếu có nhiều bản cùng loại, điền `DUONG_DAN_WHISPER`, `DUONG_DAN_INTERNVIDEO`, `DUONG_DAN_VISTRAL`  ở ô 1, ví dụ `Path('/kaggle/input/ten-dataset/whisper_ct2_fp16')`.
 
-Adapter Whisper cũng nhận thư mục đã giải nén có `adapter_config.json` và `adapter_model.safetensors`. Nếu Input hiện các file này thay cho ZIP, ở ô 1 điền `DUONG_DAN_ADAPTER_ZIP = Path('/kaggle/input/datasets/trandat0000/whisper-cv27-adapter')`. Tên biến được giữ để tương thích, nhưng nhận cả thư mục lẫn ZIP. Để `None` thì tự tìm; code chép adapter sang ổ tạm trước khi sửa cấu hình, không ghi vào Input. Không gán thư mục LoRA này vào `DUONG_DAN_WHISPER`, vì biến đó dành cho Whisper CT2 đã chuyển đổi.
+Adapter Whisper tự động nhận mọi thư mục đã giải nén (có `adapter_config.json`) hoặc tệp `.zip` trong `/kaggle/input`, kể cả khi đường dẫn dataset không chứa chữ `whisper`. Mặc định để `DUONG_DAN_ADAPTER_ZIP = None` ở ô 1 để hệ thống tự tìm; chỉ điền `Path(...)` nếu gắn nhiều nguồn cùng lúc. Code chép adapter sang ổ tạm trước khi sửa cấu hình, không ghi vào Input. Không gán thư mục LoRA này vào `DUONG_DAN_WHISPER`, vì biến đó dành cho Whisper CT2 đã chuyển đổi.
 
 ## Chạy notebook
 
@@ -78,23 +78,17 @@ Mặc định vẫn `GPU_THI_GIAC = 0`, `GPU_WHISPER = 1`, `GPU_NGON_NGU = 1`. M
 
 Chạy cùng 3–5 video, cùng prompt, giới hạn token và thứ tự ở hai cấu hình; giữ thông số máy/GPU tương đương. Tải JSON từng lượt, đối chiếu `token_giay_sinh`, thời gian đọc prompt, `thoi_gian.xu_ly`, số token thực tế và peak VRAM/RAM. Xem cả token cache và video đầu tiên để tránh nhầm lợi ích cache/làm nóng với lợi ích đổi GPU. Không chọn cấu hình chỉ dựa vào tốc độ sinh nếu tổng thời gian tăng hoặc không đủ VRAM.
 
-## Thuật toán hiện dùng
+## Thuật toán và prompt hiện dùng
 
-Âm thanh mono 16 kHz → Silero VAD (threshold 0,5; lời tối thiểu 250 ms; lặng tối thiểu 300 ms) → AdaptiveDetector (threshold 3,0; cảnh tối thiểu 0,6 giây) → hợp nhất master timeline bằng thuật toán trong `src/segmentation/merge.py`. Gộp biên gần 0,4 giây, đoạn quá ngắn 0,8 giây; tỉ lệ lời 0,5; gộp non-speech ngắn dưới 2,5 giây rồi chia đều non-speech dài quá 8 giây.
+Luồng suy luận hiện dùng `correction=visual`: VAD + chuyển cảnh → master timeline Si → **chạy song song** Whisper (GPU 1, `beam=5`) và InternVideo2 (GPU 0, batch 8) khi khác GPU và có thoại → Vistral hiệu chỉnh lời nói với hình ảnh đồng bộ (`sua_asr`, batch 14 câu/lượt) → với **video có lời**, `.srt` chỉ xuất phụ đề lời thoại sạch (không chèn mô tả cảnh để tránh đoán sai chi tiết làm lệch phụ đề); với **video không lời hoàn toàn**, Vistral dịch gọn toàn bộ mô tả cảnh qua 1 lượt batch (`dich_canh_srt`) để đưa vào `.srt` → cuối cùng tổng hợp toàn bộ lời thoại + mô tả hình ảnh InternVideo2 để sinh caption toàn video, hashtag và kiểm định.
 
-Whisper CT2 FP16 chạy trên vùng speech của master timeline, **beam 5**, `length_penalty=0.8`, `temperature=0`, `condition_on_previous_text=False`, `vad_filter=False` vì đã phân VAD ở trước. Timestamp được cộng về timeline gốc. Không gộp adapter hoặc nạp model lại cho mỗi video. Cấu hình này vẫn khác luồng Transformers/PEFT Bảng 4.2, nên phải đo lại WER, không lấy số bảng cũ làm kết quả web.
+Không có lượt dịch cảnh riêng cho video có lời. InternVideo2 vẫn chạy đủ mọi đoạn để làm bằng chứng cho bước sửa ASR và sinh caption/hashtag tiếng Việt.
 
-Thị giác dùng **mọi đoạn** của timeline, không còn giới hạn 4/7 đoạn. Cửa sổ hình ảnh dài hơn 8 giây được chia đều, mỗi cửa sổ lấy 8 frame 224×224 và làm mờ mặt. Ví dụ 60 giây không lời, không chuyển cảnh → 8 cửa sổ 7,5 giây → 8 lượt InternVideo. Việc chia cửa sổ hình ảnh không cắt transcript lời nói. InternVideo giữ `max_new_tokens=256`, beam 1, `do_sample=False`, phạt lặp 1,1. Bộ quyết định chọn riêng mô tả khoảng lặng của toàn bộ thiết kế KLTN vẫn chưa được triển khai trong demo.
+InternVideo sinh **1–3 câu**, tối đa **256 token**. Giữ biên Si, không gom cửa sổ qua chuyển cảnh. Non-speech dài quá 8 giây được chia ngay trong thuật toán timeline. Whisper CT2 FP16 beam 5 giữ timestamp gốc, không chạy VAD lần hai. Không coi cấu hình này là phép đo WER của bảng thí nghiệm cũ.
 
-Số lượt InternVideo tăng và Whisper beam tăng có thể làm vượt 100 giây; cần dùng log để đo lại, không bảo đảm thời gian dựa trên bản cũ.
+Prompt nằm ở **mục 4**, ô code thứ 9 khi đếm cả Markdown (`cells[8]`). Caption theo KLTN gồm **1–3 câu ngắn**, đề xuất **5–8 hashtag**; sau lọc có thể ít hơn vì không bịa thẻ cho đủ. Không dùng danh sách vài cụm sai để giả lập kiểm chính tả. Vistral nhận toàn bộ bằng chứng để duyệt; bản sửa phải được duyệt lại, lỗi kiểm định không được coi là đạt.
 
-## Tiêu đề và xử lý văn bản
-
-- Hai mẫu tiêu đề của mỗi video lấy từ `ref_captions (2).xlsx`, chỉ dùng **40 video dev**, không lấy caption test. Bản trích có mã video và SHA-256 nguồn ở `colab/mau_tieu_de_dev.json`; notebook nhúng dữ liệu rõ chữ, không cần upload thêm file. Mỗi lượt chọn hai video cùng chủ đề, ưu tiên cùng loại có/không lời và độ gần từ vựng. Đây là ví dụ trong prompt, không huấn luyện lại model.
-- Yêu cầu tiêu đề một câu/cụm hoàn chỉnh, mục tiêu 6–16 từ, tối đa 110 ký tự, bám bằng chứng và đúng tiếng Việt. Cấu trúc không đạt hoặc chứa các lỗi đã quan sát như “đùn nước”, “nửa đứng” sẽ được yêu cầu viết lại một lần; không cắt cứng chuỗi giữa chừng. Nếu vẫn sai thì báo lỗi để kiểm tra. Đây chưa phải bộ kiểm tra mọi lỗi chính tả/ngữ nghĩa tiếng Việt.
-- Không lọc stopword, không bỏ từ “không”, “chưa”, tên riêng hoặc số trong transcript. Chuẩn Unicode NFC và khoảng trắng; giữ nguyên `van_ban_tho` của CT2. Các vùng không lời bị loại ở bước VAD âm thanh, vẫn có thể nhận nhầm và cần kiểm tra chất lượng.
-- Hàm cũ làm sạch caption chỉ giữ dòng đầu và tối đa hai câu. Bản mới giữ các dòng/câu nội dung, bỏ định dạng Markdown, emoji và hashtag khỏi phần tiêu đề. Mô tả cảnh chuẩn hóa khoảng trắng và bỏ tiền tố kiểu “Video cho thấy”, giữ chữ/số có dấu `#` trong nội dung; không dùng bộ lọc hashtag hoặc quy tắc độ dài tiêu đề để cắt mô tả.
-- Bản sửa ASR giữ số và số lần xuất hiện từ phủ định/tình thái, kiểm tra độ tương đồng và tỉ lệ dài 85–115%; không đạt thì **giữ câu gốc**, không xóa câu. JSON lưu `loi_thoai_goc`, `loi_thoai_da_sua`, `nhat_ky_hieu_chinh`, `phan_doan`, `vi_du_dev_da_dung` và tiêu đề thô.
+Đọc [báo cáo prompt và luồng](BAO_CAO_PROMPT_VA_LUONG_KAGGLE.md) để biết từng biến, cách chọn hai mẫu dev, trường JSON và những khác biệt về backend/chiến lược ví dụ so với lượt thực nghiệm KLTN. Giới hạn 100 giây được đo, không được bảo đảm khi chưa chạy video thật trên GPU.
 
 ## Hủy và cập nhật phiên chạy
 
@@ -114,3 +108,22 @@ Những kiểm tra đó chưa thay thế đánh giá chất lượng. Cần ch�
 ## Source web private, không cần ZIP
 
 Ô 9 dùng GitHub Contents API để đọc source để lấy Python/HTML/CSS/JS trực tiếp từ một commit của nhánh main. Token chỉ nằm trong header HTTP, không lưu vào notebook, source hoặc URL. Không cần public repository và không cần upload source qua Dataset. Khi thiếu quyền, notebook báo rõ lỗi GitHub thay vì hiện hộp upload của Colab.
+
+## Tối ưu đọc frame InternVideo và đo nguyên nhân chậm
+
+Bộ đọc `DocKhungHinhVideo` mở một lần cho mỗi video. Các đoạn dùng chung bộ đọc và cache tối đa 64 frame dưới dạng tensor CPU đã làm mờ, resize và chuẩn hóa; phần RAM rất nhỏ và giúp gom tới batch 8 mà không giải mã lại frame biên. Frame trùng tại biên hai đoạn được dùng lại. Cache và bộ đọc được đóng trong `with`, kể cả khi hủy hoặc lỗi, không mang dữ liệu sang video tiếp theo.
+
+Các mốc lấy mẫu không đổi: vẫn 8 frame mỗi đoạn, beam 1, tối đa 256 token, prompt 1–3 câu; không bỏ đoạn hoặc giảm độ phân giải để đổi lấy tốc độ. Đây là tối ưu tiền xử lý, chưa có số đo xác nhận tăng tốc suy luận trên T4.
+
+Trong JSON tải về, xem `hieu_nang.internvideo` (hoặc `internvideo` trong `do_hieu_nang.json`). Mỗi lượt có:
+
+- `giay_doc_khung_hinh`: đọc/giải mã, làm mờ mặt và chuẩn hóa ảnh.
+- `giay_chuyen_tensor`: chuyển tensor sang GPU và dtype cần dùng.
+- `giay_suy_luan`: tổng thời gian mã hóa hình ảnh và sinh chữ; chưa tách riêng hai phần này.
+- `so_frame_doc`, `so_frame_dung_lai`: số frame thực sự đọc và số vị trí lấy mẫu dùng cache.
+- `so_token_van_ban_tra_ve`: số token khi tokenize lại mô tả đã trả về, không phải số token sinh nội bộ chính xác.
+- `kv_cache_cau_hinh`: giá trị `use_cache` của generation_config ở LM. Đây chỉ là thông tin cấu hình, không chứng minh custom chat dùng cache thực tế; bản này không ép bật cache khi chưa kiểm chứng code model và GPU.
+
+Mặc định `INTERNVIDEO_BATCH_SIZE = 8` gom tối đa 8 đoạn độc lập mỗi lượt suy luận bằng `generate_caption` (giữ nguyên prompt, 8 frame/đoạn, `do_sample=False`, `num_beams=1`, không nối các video thành một và không padding chéo độ dài vì mọi đoạn dùng chung một prompt). Nếu GPU 0 hết VRAM ở mức `8`, `_thu_batch_va_giam_khi_oom` tự dọn cache CUDA và tách đôi `8 → 4 → 2 → 1` theo đúng thứ tự thời gian. Ngoài ra `SO_CAU_SUA_ASR_MOI_LUOT = 14` gom tối đa 14 câu thoại vào một lượt `sua_asr` của Vistral để giảm số lần đọc lại prompt.
+
+Nếu `giay_suy_luan` chiếm gần hết tổng thời gian thì sửa đọc frame chỉ giúp một phần. Muốn kết luận nhanh hơn bao nhiêu cần chạy lại cùng video, cùng model/prompt/tham số trên GPU thật, so cả mô tả và thời gian; không lấy thời gian test CPU hoặc model giả làm tốc độ T4.

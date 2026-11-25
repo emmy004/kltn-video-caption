@@ -9,6 +9,8 @@ import unittest
 import hashlib
 import os
 import math
+import threading
+from contextlib import nullcontext
 
 import cv2
 import numpy as np
@@ -38,6 +40,14 @@ class KaggleNotebookTest(unittest.TestCase):
                 calls["vision_load"] += 1
                 self.kiem_dinh_lora = {"so_tensor_khop": 450}
 
+            def doc_video(self, *args):
+                return nullcontext(None)
+
+            def mo_ta_nhom(self, path, segments, **kwargs):
+                calls["vision_run"] += len(segments)
+                self.do_nhom_cuoi={"so_doan_yeu_cau":len(segments),"cac_luot":[{"so_doan":len(segments),"trang_thai":"hoan_thanh"}]}
+                return ["Hands prepare food." for _ in segments]
+
             def mo_ta_doan(self, *args, **kwargs):
                 calls["vision_run"] += 1
                 return "Hands prepare food."
@@ -50,15 +60,30 @@ class KaggleNotebookTest(unittest.TestCase):
             def nhan_dang(self, *args, **kwargs):
                 return []
 
+        requests_seen = []
+        review_needs_change = [False]
+
         class Language:
             def __init__(self, *args):
                 calls["llm_load"] += 1
                 self.proc = True
 
             def hoi(self, system, user, **kwargs):
-                if system == "translate":
-                    return '{"items":[{"id":0,"vi":"Đang nấu ăn."}]}'
-                return '{"mo_ta":"Nấu ăn tại nhà.","hashtag":["#amthuc"]}'
+                requests_seen.append((kwargs.get("tac_vu"),json.loads(user) if user.startswith("{") else user))
+                if kwargs.get("tac_vu") == "sua_asr":
+                    data=json.loads(user)
+                    return json.dumps({"items":[{"id":x["id"],"text":x["text"]} for x in data["items"]]})
+                if kwargs.get("tac_vu") == "kiem_dinh_tieu_de":
+                    if review_needs_change[0]:
+                        review_needs_change[0]=False
+                        return json.dumps({"dat":False,"ly_do":"Cần viết rõ trọng tâm","tieu_de_sua":"Món ngon chế biến tại nhà."})
+                    return '{"dat":true,"ly_do":"","tieu_de_sua":""}'
+                if kwargs.get("tac_vu") == "dich_canh_srt":
+                    data=json.loads(user)
+                    return json.dumps({"items":[{"id":x["id"],"text":"Đôi tay chuẩn bị thức ăn."} for x in data["items"]]})
+                if kwargs.get("tac_vu") == "loc_canh_lang":
+                    return '{"needed":true,"subtitle_segment":"Đôi tay chuẩn bị thức ăn."}'
+                return '{"tieu_de":"Nấu ăn tại nhà.","hashtag":["#amthuc"]}'
 
             def dong(self):
                 pass
@@ -79,8 +104,8 @@ class KaggleNotebookTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             namespace = {
-                "Path": Path, "time": time, "json": json, "cv2": cv2, "np": np, "sf": sf, "os": os, "math": math,
-                "DO_DAI_DOAN_HINH_TOI_DA": 8.0, "WHISPER_BEAM_SIZE": 5,
+                "Path": Path, "time": time, "json": json, "cv2": cv2, "np": np, "sf": sf, "os": os, "math": math, "threading": threading,
+                "DO_DAI_DOAN_HINH_TOI_DA": 8.0, "WHISPER_BEAM_SIZE": 5, "INTERNVIDEO_BATCH_SIZE":4,
                 "chon_vi_du_tieu_de": lambda *args: [{"video_id": "v016"}],
                 "kiem_tra_tieu_de": lambda title: [],
                 "MoHinhInternVideo2": Vision, "MoHinhWhisper": Speech, "MoHinhVistral": Language,
@@ -91,33 +116,106 @@ class KaggleNotebookTest(unittest.TestCase):
                 "thong_ke_vistral": lambda calls: {"cac_luot": calls},
                 "VISTRAL_GPU_LAYERS": 99, "VISTRAL_CONTEXT": 4096, "MUC_TIEU_GIAY": 100,
                 "INTERNVIDEO_MODEL_ID": "InternVideo", "VISTRAL_GGUF_FILE": "vistral.gguf",
-                "phat_hien_canh_va_vad": lambda *args: {"thoi_luong": 4, "co_loi": False, "cac_canh": [(0, 4)]},
-                "doc_json_mo_hinh": json.loads, "lam_sach_mo_ta_canh_vi": lambda text: text,
-                "la_mo_ta_tieng_anh_hoac_loi": lambda text: not text,
+                "phat_hien_canh_va_vad": lambda *args: {"thoi_luong": 4, "co_loi": False, "cac_canh": [(0, 4)], "timeline":[{"bat_dau":0,"ket_thuc":4,"loai":"non_speech","khoang_lang_giua_loi":False}]},
+                "doc_json_mo_hinh": json.loads,
                 "phan_loai_chu_de": lambda *args: {"chu_de": "am_thuc"},
                 "FEW_SHOT_SPEECH": {"chung": "sample", "am_thuc": "sample"},
                 "FEW_SHOT_SILENT": {"chung": "sample", "am_thuc": "sample"},
-                "SYS_VIS_VI": "translate", "SYS_FUSION": "caption", "SYS_EDIT": "edit",
+                "SYS_FUSION": "caption", "SYS_EDIT": "edit",
                 "HUONG_DAN_CHU_DE": {"am_thuc": "food"},
                 "lam_sach_caption": lambda text, **kwargs: text,
                 "lam_sach_va_neo_hashtag": lambda tags, *args: tags,
                 "tao_srt": lambda subtitles: "test subtitles",
             }
+            namespace.update({"SYS_CHECK_TIEU_DE":"check", "SYS_CAN_MO_TA":"gate",
+                              "FEW_SHOT_CAN_MO_TA":[], "DO_DAI_KHOANG_LANG_TOI_THIEU":1.5,
+                              "chuan_hoa":lambda x:' '.join(x.split())})
+            notebook=json.loads(NOTEBOOK.read_text(encoding="utf-8"))
+            helper_names={"hoi_json_kiem_tra","kiem_dinh_danh_sach","kiem_dinh_bai_dang","kiem_dinh_bien_tap","kiem_dinh_quyet_dinh"}
+            helper_nodes=[x for cell in notebook["cells"] if cell["cell_type"]=="code" for x in ast.parse(''.join(cell["source"])).body if isinstance(x,ast.FunctionDef) and x.name in helper_names]
+            exec(compile(ast.Module(body=helper_nodes,type_ignores=[]),"quality_helpers","exec"),namespace)
             node = find_class("DieuPhoiVideoCaption")
             exec(compile(ast.Module(body=[node], type_ignores=[]), "notebook_pipeline", "exec"), namespace)
             pipeline = namespace["DieuPhoiVideoCaption"](root, root)
             warmup_runs = calls["vision_run"]
             for index in range(2):
+                dau_luot=len(requests_seen)
                 result = pipeline.xu_ly(root / "input.mp4", root / f"out{index}")
                 self.assertIn("xu_ly", result["thoi_gian"])
                 self.assertEqual(result["thong_tin_mo_hinh"]["video_thu"], index + 1)
                 self.assertTrue((root / f"out{index}" / "ket_qua.json").is_file())
                 self.assertTrue((root / f"out{index}" / "do_hieu_nang.json").is_file())
                 self.assertEqual(result["hieu_nang"]["cau_hinh_gpu"]["whisper"], 1)
+                tasks=[task for task,_ in requests_seen[dau_luot:]]
+                self.assertEqual(tasks,["dich_canh_srt","tieu_de_hashtag","kiem_dinh_tieu_de"])
+                caption_input=next(data for task,data in requests_seen[dau_luot:] if task=="tieu_de_hashtag")
+                self.assertEqual(caption_input["hinh_anh"][0]["en"],"Hands prepare food.")
+                self.assertEqual(result["mo_ta_canh_da_giu_vi"],["Đôi tay chuẩn bị thức ăn."])
             self.assertEqual(calls["vision_load"], 1)
             self.assertEqual(calls["asr_load"], 1)
             self.assertEqual(calls["llm_load"], 1)
             self.assertEqual(calls["vision_run"], warmup_runs + 2)
+
+            # Mixed video (có lời): chỉ xuất lời thoại vào .srt, bỏ hoàn toàn loc_canh_lang; InternVideo vẫn mô tả đủ 5 đoạn.
+            timeline=[
+                {"bat_dau":0,"ket_thuc":2,"loai":"non_speech","khoang_lang_giua_loi":False},
+                {"bat_dau":2,"ket_thuc":4,"loai":"speech","khoang_lang_giua_loi":False},
+                {"bat_dau":4,"ket_thuc":8,"loai":"non_speech","khoang_lang_giua_loi":True},
+                {"bat_dau":8,"ket_thuc":10,"loai":"speech","khoang_lang_giua_loi":False},
+                {"bat_dau":10,"ket_thuc":12,"loai":"non_speech","khoang_lang_giua_loi":False},
+            ]
+            namespace["FEW_SHOT_EDIT"]=[]
+            namespace["kiem_tra_hieu_chinh"]=lambda a,b:(b,[],True)
+            namespace["phat_hien_canh_va_vad"]=lambda *a:{"thoi_luong":12,"co_loi":True,"timeline":timeline}
+            pipeline.whisper.nhan_dang=lambda *a,**k:[
+                {"bat_dau":2,"ket_thuc":4,"noi_dung":"Lời trước không bỏ số 2."},
+                {"bat_dau":8,"ket_thuc":10,"noi_dung":"Lời sau vẫn giữ tên riêng."},
+            ]
+            review_needs_change[0]=True
+            dau_mixed=len(requests_seen)
+            result=pipeline.xu_ly(root/"mixed.mp4",root/"mixed")
+            mixed_tasks=[task for task,_ in requests_seen[dau_mixed:]]
+            self.assertEqual(len(result["kiem_dinh_tieu_de"]),2)
+            self.assertEqual(result["caption"],"Món ngon chế biến tại nhà.")
+            self.assertEqual(len(result["phu_de"]),2)
+            self.assertTrue(all(x["loai"]=="loi_thoai" for x in result["phu_de"]))
+            self.assertNotIn("loc_canh_lang",mixed_tasks)
+            self.assertNotIn("dich_canh_srt",mixed_tasks)
+            self.assertEqual(result["cau_hinh_fusion"]["gate"],"silent_only")
+            self.assertTrue(result["thong_tin_mo_hinh"]["chay_song_song_gpu"])
+            self.assertEqual(len(result["hinh_anh_en"]),5)
+            self.assertEqual(result["mo_ta_canh_da_giu_vi"],[])
+            self.assertTrue(all(q["keep"] is False and q["reason"]=="speech_video_srt_only" for q in result["quyet_dinh_canh"]))
+            # Kiểm tra Whisper (GPU 1) và InternVideo2 (GPU 0) thực sự chạy chồng thời gian khi ở 2 GPU khác nhau.
+            overlap_events=[]
+            def slow_whisper(*a,**k):
+                overlap_events.append(("w_start",time.perf_counter()))
+                time.sleep(0.12)
+                overlap_events.append(("w_end",time.perf_counter()))
+                return [{"bat_dau":2,"ket_thuc":4,"noi_dung":"Lời một."}]
+            orig_batch=pipeline.internvideo.mo_ta_nhom
+            def slow_vision(*a,**k):
+                overlap_events.append(("v_start",time.perf_counter()))
+                time.sleep(0.12)
+                overlap_events.append(("v_end",time.perf_counter()))
+                return orig_batch(*a,**k)
+            pipeline.whisper.nhan_dang=slow_whisper
+            pipeline.internvideo.mo_ta_nhom=slow_vision
+            namespace["phat_hien_canh_va_vad"]=lambda *a:{"thoi_luong":4,"co_loi":True,"timeline":[{"bat_dau":0,"ket_thuc":4,"loai":"speech","khoang_lang_giua_loi":False}]}
+            par_res=pipeline.xu_ly(root/"parallel.mp4",root/"parallel")
+            self.assertLess(par_res["thoi_gian"]["whisper_va_internvideo_dong_ho"],0.22)
+            ev=dict(overlap_events)
+            self.assertLess(ev["w_start"],ev["v_end"])
+            self.assertLess(ev["v_start"],ev["w_end"])
+            pipeline.whisper.nhan_dang=lambda *a,**k:[{"bat_dau":2,"ket_thuc":4,"noi_dung":"Lời trước không bỏ số 2."}]
+            pipeline.internvideo.mo_ta_nhom=orig_batch
+            self.assertEqual([len(x["cac_doan"]) for x in result["hieu_nang"]["internvideo"]],[4,1])
+            self.assertEqual(result["thong_tin_mo_hinh"]["batch_size_internvideo"],4)
+            self.assertEqual(result["thong_tin_mo_hinh"]["so_doan_internvideo"],5)
+            self.assertEqual(result["thong_tin_mo_hinh"]["so_luot_internvideo"],2)
+            self.assertNotIn("dich_canh",[task for task,_ in requests_seen])
+            edit_input=next(data for task,data in requests_seen if task=="sua_asr")
+            self.assertEqual(edit_input["items"][0]["visual_en"],"Hands prepare food.")
 
             def failing_video(*args):
                 raise RuntimeError("CUDA out of memory")
@@ -142,7 +240,7 @@ class KaggleNotebookTest(unittest.TestCase):
         self.assertEqual(colab_paths, [])
         self.assertIn("device_index=GPU_WHISPER", source)
         self.assertIn('env["CUDA_VISIBLE_DEVICES"]', source)
-        self.assertIn('device_map={"": GPU_THI_GIAC}', source)
+        self.assertIn('device_map={"": GPU_THI_GIAC}', ast.unparse(ast.parse(source)).replace("'", '"'))
 
     def test_saved_lora_restores_fp32_without_duplicate_wrappers(self):
         """Bản NF4 giữ LoRA FP32, tên có thể mang thêm tiền tố PEFT."""
@@ -243,7 +341,7 @@ class KaggleNotebookTest(unittest.TestCase):
                 if "/contents/" in url:
                     self.assertEqual(options["params"]["ref"], "fixed-commit")
                     self.assertEqual(options["headers"]["Accept"], "application/vnd.github.raw+json")
-            self.assertEqual((Path(temp) / "web_colab/backend/app.py").read_bytes(), b"source text")
+            self.assertEqual((Path(temp) / "web/backend/app.py").read_bytes(), b"source text")
 
 
 if __name__ == "__main__":

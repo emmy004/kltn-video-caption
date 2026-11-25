@@ -8,8 +8,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 from fastapi.testclient import TestClient
-from web_colab.backend import create_app
-from web_colab.backend.jobs import JobService
+from web.backend import create_app
+from web.backend.jobs import JobService
 
 
 class Pipeline:

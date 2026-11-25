@@ -5,8 +5,8 @@ import threading
 import time
 import unittest
 from fastapi.testclient import TestClient
-from web_colab.backend import create_app
-from web_colab.backend.jobs import JobService
+from web.backend import create_app
+from web.backend.jobs import JobService
 
 
 class CancelTest(unittest.TestCase):

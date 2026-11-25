@@ -1,4 +1,4 @@
-# Web Colab cho KLTN
+# Web cho KLTN
 
 Notebook Kaggle T4 x2: `colab/Xu_ly_video_tren_Kaggle.ipynb`. Hướng dẫn Input, nạp model một lần và mở web: `colab/HUONG_DAN_KAGGLE.md`. Hai notebook dùng chung frontend/backend; backend nhận pipeline từ notebook, không tự chọn GPU.
 
@@ -14,13 +14,13 @@ API: POST `/api/video` (multipart video) → GET `/api/video/{ma}` → GET `/api
 Giao diện mới cấp mã bằng POST `/api/video/khoi-tao`, upload bằng POST `/api/video?ma=...`, hủy bằng POST `/api/video/{ma}/huy`. `yeu_cau_huy` là đang chờ pipeline thoát; `da_huy` là đã hủy. Callback `kiem_tra_huy` của pipeline Kaggle kiểm tra giữa các bước sinh; backend vẫn hỗ trợ pipeline cũ tại mốc báo tiến độ. Model được giữ để chạy video tiếp theo. Chỉ job `hoan_thanh` tải được JSON/SRT.
 Job GPU được xử lý lần lượt. Giới hạn upload 150 MiB, video ≤60 giây. Link tunnel công khai dành cho demo, dừng runtime khi xong. Mục tiêu xử lý 100 giây cần đo thực tế, không bao gồm mạng/hàng đợi/khởi động.
 
-Kiểm thử kết nối: `python -m unittest discover -s tests -p test_web_colab.py -v`. Test dùng pipeline giả, không xác minh chất lượng hoặc tốc độ GPU.
+Kiểm thử kết nối: `python -m unittest discover -s tests -p test_web.py -v`. Test dùng pipeline giả, không xác minh chất lượng hoặc tốc độ GPU.
 
 
 Cấu trúc mở rộng backend:
 
 ```text
-web_colab/
+web/
   frontend/           # index.html, style.css, app.js
   backend/
     __init__.py       # Xuất create_app, giữ import Colab tương thích

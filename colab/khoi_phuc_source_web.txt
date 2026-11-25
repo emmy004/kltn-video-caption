@@ -4,29 +4,29 @@ import uvicorn  # Server HTTP, cần import riêng sau khi tách backend.
 
 WEB_SOURCE = "https://raw.githubusercontent.com/emmy004/kltn-video-caption/main"
 WEB_FILES = ["__init__.py", "backend/__init__.py", "backend/app.py", "backend/routes.py", "backend/jobs.py", "frontend/index.html", "frontend/style.css", "frontend/app.js"]
-missing = [name for name in WEB_FILES if not (WORK / "web_colab" / name).is_file()]
+missing = [name for name in WEB_FILES if not (WORK / "web" / name).is_file()]
 try:
     for relative in missing:
-        local = WORK / "web_colab" / relative
+        local = WORK / "web" / relative
         local.parent.mkdir(parents=True, exist_ok=True)
         # Tải nguyên tử, không để file dở dang được coi là source hợp lệ.
-        with urllib.request.urlopen(f"{WEB_SOURCE}/web_colab/{relative}", timeout=30) as response:
+        with urllib.request.urlopen(f"{WEB_SOURCE}/web/{relative}", timeout=30) as response:
             content = response.read()
         local.write_bytes(content)
 except HTTPError as error:
     if error.code not in (401, 403, 404):
         raise
-    print("Không tải công khai được source GitHub. Chọn file web_colab_source.zip từ máy bạn.")
+    print("Không tải công khai được source GitHub. Chọn file web_source.zip từ máy bạn.")
     from google.colab import files
     uploaded = files.upload()  # Chỉ upload source web, không tải lại model.
     archives = [name for name in uploaded if name.lower().endswith(".zip")]
     if len(archives) != 1:
-        raise ValueError("Hãy chọn đúng một file web_colab_source.zip")
+        raise ValueError("Hãy chọn đúng một file web_source.zip")
     with zipfile.ZipFile(archives[0]) as archive:
         # Chỉ ghi các đường dẫn cố định trong danh sách, không giải nén đường dẫn tùy ý.
         for relative in WEB_FILES:
-            content = archive.read("web_colab/" + relative)
-            local = WORK / "web_colab" / relative
+            content = archive.read("web/" + relative)
+            local = WORK / "web" / relative
             local.parent.mkdir(parents=True, exist_ok=True)
             local.write_bytes(content)
 

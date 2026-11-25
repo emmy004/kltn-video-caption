@@ -52,6 +52,16 @@ class FlowTest(unittest.TestCase):
         self.assertEqual(len(selected),8)
         self.assertEqual(selected[-1][1],60)
         self.assertTrue(all(b-a<=8 for a,b in selected))
+        # Giữ đúng mỗi Si, kể cả các cảnh ngắn; không gom xuyên qua biên cảnh.
+        dense_tl=[
+            {'bat_dau':0.0,'ket_thuc':2.0,'loai':'speech','khoang_lang_giua_loi':False},
+            {'bat_dau':2.0,'ket_thuc':4.0,'loai':'speech','khoang_lang_giua_loi':False},
+            {'bat_dau':4.0,'ket_thuc':6.0,'loai':'speech','khoang_lang_giua_loi':False},
+            {'bat_dau':6.0,'ket_thuc':8.5,'loai':'non_speech','khoang_lang_giua_loi':True},
+            {'bat_dau':8.5,'ket_thuc':10.5,'loai':'speech','khoang_lang_giua_loi':False},
+        ]
+        grouped=funcs['_chon_doan_hinh_anh'](None,{'timeline':dense_tl})
+        self.assertEqual(grouped,[(d['bat_dau'],d['ket_thuc']) for d in dense_tl])
 
     def test_cleaning_keeps_lines_negation_numbers_and_later_sentences(self):
         cleaned=load_functions()['lam_sach_caption']('Không dùng 2,5 kg đường.\nChưa đun sôi. Giữ nguyên tên Đạt.')
@@ -59,11 +69,54 @@ class FlowTest(unittest.TestCase):
         self.assertEqual(load_functions()['lam_sach_caption']('**Bánh bông lan mềm xốp**'),'Bánh bông lan mềm xốp')
         self.assertEqual(load_functions()['lam_sach_caption']('Giải thích phép tính 2**3'),'Giải thích phép tính 2**3')
 
-    def test_title_rejects_long_and_observed_malformed_output(self):
+    def test_caption_structure_is_separate_from_semantic_proofreading(self):
         check=load_functions()['kiem_tra_tieu_de']
-        self.assertTrue(check('Bánh bông lan siêu mềm xốp, không cần ra tiệm. Công thức dễ như đùn nước sôi.'))
-        self.assertFalse(check('Bánh bông lan mềm xốp bằng nồi cơm điện'))
-        self.assertTrue(check('Món ăn ' * 20))
+        self.assertFalse(check('Bánh bông lan mềm xốp. Thử làm tại nhà bằng nồi cơm điện.'))
+        self.assertTrue(check('Một câu ngắn. Hai câu nữa. Câu thứ ba. Câu thứ tư.'))
+        self.assertTrue(check('Món ngon cho bữa tối #amthuc'))
+        self.assertTrue(check('Món ăn '*100))
+        # Từ đúng riêng lẻ nhưng ghép sai nghĩa phải được semantic reviewer kiểm tra, không dùng regex giả từ điển.
+        self.assertFalse(check('Công thức bánh dễ như đùn nước sôi'))
+
+    def test_prompts_and_multiturn_few_shot_are_centralized(self):
+        notebook=json.loads((ROOT/'colab/Xu_ly_video_tren_Kaggle.ipynb').read_text(encoding='utf-8'))
+        prompt_cell=''.join(notebook['cells'][8]['source'])
+        for var_name in (
+            'WHISPER_INITIAL_PROMPT','PROMPT_INTERNVIDEO','SYS_EDIT','FEW_SHOT_EDIT',
+            'SYS_CAN_MO_TA','FEW_SHOT_CAN_MO_TA','SYS_DICH_CANH_SRT','FEW_SHOT_DICH_CANH_SRT',
+            'SYS_FUSION','HUONG_DAN_CHU_DE','SYS_CHECK_TIEU_DE','MAU_TIEU_DE_DEV','tao_hoi_thoai_tieu_de'
+        ):
+            self.assertIn(var_name,prompt_cell)
+        ns={'json':json,'re':re,'unicodedata':unicodedata}
+        ast_mod=ast.parse(prompt_cell)
+        funcs_to_exec=[n for n in ast_mod.body if isinstance(n,ast.FunctionDef) and n.name=='tao_hoi_thoai_tieu_de']
+        base_funcs=load_functions()
+        ns.update({'chuan_hoa':base_funcs['chuan_hoa'],'bo_dau_tieng_viet':base_funcs['bo_dau_tieng_viet']})
+        exec(compile(ast.Module(body=funcs_to_exec,type_ignores=[]),'prompt_builder','exec'),ns)
+        turns=ns['tao_hoi_thoai_tieu_de']([
+            {'video_id':'v016','chu_de':'am_thuc','co_loi':True,'ngu_canh':'Cơm tấm ngon','tieu_de_1':'Tiêu đề một','tieu_de_2':'Tiêu đề hai'},
+            {'video_id':'v020','chu_de':'am_thuc','co_loi':True,'ngu_canh':'Thịt kho ngon','tieu_de_1':'Tiêu đề A','tieu_de_2':'Tiêu đề B'},
+        ])
+        self.assertEqual([t['role'] for t in turns],['user','assistant','user','assistant'])
+        self.assertEqual(json.loads(turns[1]['content'])['tieu_de'],'Tiêu đề một')
+        self.assertEqual(json.loads(turns[3]['content'])['tieu_de'],'Tiêu đề B')
+
+    def test_extracted_whisper_adapter_detection_supports_arbitrary_folder_names(self):
+        import tempfile
+        notebook=json.loads((ROOT/'colab/Xu_ly_video_tren_Kaggle.ipynb').read_text(encoding='utf-8'))
+        cell6=''.join(notebook['cells'][6]['source'])
+        fn=next(n for n in ast.parse(cell6).body if isinstance(n,ast.FunctionDef) and n.name=='_la_adapter_whisper')
+        ns={'Path':Path,'json':json}
+        exec(compile(ast.Module(body=[fn],type_ignores=[]),'adapter_detect','exec'),ns)
+        with tempfile.TemporaryDirectory() as tmp:
+            p_custom=Path(tmp)/'datasets/user/my_lora_v1/adapter_config.json'
+            p_custom.parent.mkdir(parents=True)
+            p_custom.write_text('{"base_model_name_or_path":"openai/whisper-large-v3"}',encoding='utf-8')
+            p_iv=Path(tmp)/'datasets/user/internvideo2_nf4/adapter_config.json'
+            p_iv.parent.mkdir(parents=True)
+            p_iv.write_text('{"base_model_name_or_path":"OpenGVLab/InternVideo2-Chat-8B"}',encoding='utf-8')
+            self.assertTrue(ns['_la_adapter_whisper'](p_custom))
+            self.assertFalse(ns['_la_adapter_whisper'](p_iv))
 
     def test_two_caption_versions_are_only_from_dev(self):
         catalog=json.loads((ROOT/'colab/mau_tieu_de_dev.json').read_text(encoding='utf-8'))

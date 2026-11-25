@@ -30,7 +30,7 @@ Sau khi ô Web đã chạy:
 
 ```cmd
 cd /d D:\KLTN\kltn-video-caption
-python colab\goi_web_colab.py --url "https://THAY-LINK.trycloudflare.com" --video "D:\KLTN\kltn-data\raw_videos\v022.mp4" --out "D:\KLTN\ket_qua_v022"
+python colab\goi_web.py --url "https://THAY-LINK.trycloudflare.com" --video "D:\KLTN\kltn-data\raw_videos\v022.mp4" --out "D:\KLTN\ket_qua_v022"
 ```
 
 Thay link thật. CLI chỉ cần Python chuẩn, không cần CUDA/model trên Windows. Upload → chờ → tải ket_qua.json và phu_de.srt về --out. --wait 900 là thời gian chờ cả hàng đợi/mạng, không phải mục tiêu xử lý. Không chạy python notebook.ipynb. CLI colab.suy_luan_video cũ thuộc nhánh khác.
@@ -74,19 +74,19 @@ Phiên sửa này chưa chạy GPU, chưa xác nhận đạt 100 giây. Sau khi 
 
 ## Source frontend/backend đã tách
 
-- `web_colab/frontend/index.html`: cấu trúc giao diện.
-- `web_colab/frontend/style.css`: giao diện và màu sắc.
-- `web_colab/frontend/app.js`: upload, theo dõi job, hiển thị và tải kết quả.
-- `web_colab/backend/`: FastAPI nhận upload, kiểm tra video, tuần tự hóa GPU, trả trạng thái và file.
+- `web/frontend/index.html`: cấu trúc giao diện.
+- `web/frontend/style.css`: giao diện và màu sắc.
+- `web/frontend/app.js`: upload, theo dõi job, hiển thị và tải kết quả.
+- `web/backend/`: FastAPI nhận upload, kiểm tra video, tuần tự hóa GPU, trả trạng thái và file.
 - Ô cuối notebook: nối `DieuPhoiVideoCaption` vào `create_app`, mở server và tunnel.
 
-Notebook tải các file source từ GitHub KLTN vào `/content/web_colab` nếu chưa có. Không mã hóa hoặc nhúng gói source. Muốn lấy phiên bản mới khi runtime đã có source cũ, dùng runtime mới hoặc cập nhật thư mục source trước khi chạy. Web local `ung_dung/` cũ là nhánh khác, không cần chạy khi dùng bản này.
+Notebook tải các file source từ GitHub KLTN vào `/content/web` nếu chưa có. Không mã hóa hoặc nhúng gói source. Muốn lấy phiên bản mới khi runtime đã có source cũ, dùng runtime mới hoặc cập nhật thư mục source trước khi chạy. Web local `ung_dung/` cũ là nhánh khác, không cần chạy khi dùng bản này.
 
 
 Cấu trúc mở rộng backend:
 
 ```text
-web_colab/
+web/
   frontend/           # index.html, style.css, app.js
   backend/
     __init__.py       # Xuất create_app, giữ import Colab tương thích
@@ -101,4 +101,4 @@ Thêm endpoint video ở `backend/routes.py`; thêm nghiệp vụ xử lý job �
 
 ## Nếu GitHub báo 404 khi tải source web
 
-Nếu repo không cho tải công khai, ô Web sẽ mở hộp chọn tệp. Upload `colab/web_colab_source.zip` từ máy cá nhân, không cần đưa ZIP này lên Drive. ZIP chỉ chứa source HTML/CSS/JS/Python, không có model/token. Không cần chạy lại các ô model. Với notebook cũ, chạy nội dung `colab/khoi_phuc_source_web.txt` trong một cell mới rồi chạy lại ô Web cuối.
+Nếu repo không cho tải công khai, ô Web sẽ mở hộp chọn tệp. Upload `colab/web_source.zip` từ máy cá nhân, không cần đưa ZIP này lên Drive. ZIP chỉ chứa source HTML/CSS/JS/Python, không có model/token. Không cần chạy lại các ô model. Với notebook cũ, chạy nội dung `colab/khoi_phuc_source_web.txt` trong một cell mới rồi chạy lại ô Web cuối.
