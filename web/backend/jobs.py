@@ -89,18 +89,18 @@ class JobService:
             with self.state_lock:
                 self.running.discard(job_id)
 
-    def regenerate_title(self, job_id: str) -> dict:
-        """Tạo lại tiêu đề và hashtag từ ngữ cảnh đã trích xuất, tuần tự qua khóa GPU."""
+    def _chay_tao_lai(self, job_id: str, ten_ham: str, loi_chua_ho_tro: str) -> dict:
+        """Gọi bước tạo lại từ ngữ cảnh đã lưu, tuần tự qua khóa GPU và cập nhật ket_qua.json."""
         with self.state_lock:
             job = self.jobs[job_id]
             if job["trang_thai"] != "hoan_thanh":
                 raise RuntimeError("Công việc chưa hoàn thành hoặc đã hủy")
-        tao_lai = getattr(self.pipeline, "tao_lai_tieu_de", None)
-        if not callable(tao_lai):
-            raise NotImplementedError("Pipeline hiện tại chưa hỗ trợ tạo lại tiêu đề")
+        ham = getattr(self.pipeline, ten_ham, None)
+        if not callable(ham):
+            raise NotImplementedError(loi_chua_ho_tro)
         out_dir = self.upload_dir / job_id / "out"
         with self.gpu_lock:
-            kq_moi = tao_lai(out_dir)
+            kq_moi = ham(out_dir)
             with self.state_lock:
                 cu = self.jobs[job_id].get("ket_qua") or {}
                 hang_doi = (cu.get("thoi_gian") or {}).get("hang_doi")
@@ -111,3 +111,15 @@ class JobService:
                 )
                 self.jobs[job_id]["ket_qua"] = kq_moi
                 return dict(kq_moi)
+
+    def regenerate_title(self, job_id: str) -> dict:
+        """Chỉ tạo lại tiêu đề từ ngữ cảnh đã trích xuất, giữ nguyên hashtag hiện có."""
+        return self._chay_tao_lai(
+            job_id, "tao_lai_tieu_de", "Pipeline hiện tại chưa hỗ trợ tạo lại tiêu đề"
+        )
+
+    def regenerate_hashtags(self, job_id: str) -> dict:
+        """Chỉ tạo lại hashtag từ ngữ cảnh đã trích xuất, giữ nguyên tiêu đề hiện có."""
+        return self._chay_tao_lai(
+            job_id, "tao_lai_hashtag", "Pipeline hiện tại chưa hỗ trợ tạo lại hashtag"
+        )

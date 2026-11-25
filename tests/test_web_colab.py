@@ -52,6 +52,10 @@ class WebTest(unittest.TestCase):
                 self.assertEqual(client.get("/api/video/unknown/tep/json").status_code, 404)
                 self.assertEqual(client.post("/api/video", files={"video": ("bad.mp4", b"invalid")}).status_code, 400)
                 self.assertEqual(client.post(f"/api/video/{job}/tao-lai-tieu-de").status_code, 501)
+                self.assertEqual(client.post(f"/api/video/{job}/tao-lai-hashtag").status_code, 501)
+                html = client.get("/").text
+                self.assertIn("btn-regen-tags", html)
+                self.assertIn("tao-lai-hashtag", client.get("/static/app.js").text)
 
     def test_regenerate_title_endpoint_updates_result_and_json(self):
         class RegenPipeline(Pipeline):
@@ -61,6 +65,15 @@ class WebTest(unittest.TestCase):
                     "hashtag": ["#amthuc", "#trainghiem"],
                     "lich_su_tieu_de": ["test", "Tiêu đề mới thu hút hơn"],
                     "thoi_gian": {"xu_ly": 0.01, "tao_lai_tieu_de": 0.02},
+                }
+
+            def tao_lai_hashtag(self, out_dir):
+                return {
+                    "caption": "Tiêu đề mới thu hút hơn",
+                    "hashtag": ["#comtam", "#saigon"],
+                    "lich_su_tieu_de": ["test", "Tiêu đề mới thu hút hơn"],
+                    "lich_su_hashtag": [["#amthuc", "#trainghiem"], ["#comtam", "#saigon"]],
+                    "thoi_gian": {"xu_ly": 0.01, "tao_lai_tieu_de": 0.02, "tao_lai_hashtag": 0.01},
                 }
 
         with tempfile.TemporaryDirectory() as temp:
@@ -74,6 +87,8 @@ class WebTest(unittest.TestCase):
                 unstarted = client.post("/api/video/khoi-tao").json()["ma"]
                 self.assertEqual(client.post(f"/api/video/{unstarted}/tao-lai-tieu-de").status_code, 409)
                 self.assertEqual(client.post("/api/video/khong-ton-tai/tao-lai-tieu-de").status_code, 404)
+                self.assertEqual(client.post(f"/api/video/{unstarted}/tao-lai-hashtag").status_code, 409)
+                self.assertEqual(client.post("/api/video/khong-ton-tai/tao-lai-hashtag").status_code, 404)
                 job = client.post("/api/video", files={"video": ("input.avi", video.read_bytes())}).json()["ma"]
                 for _ in range(100):
                     if client.get(f"/api/video/{job}").json()["trang_thai"] == "hoan_thanh":
@@ -84,6 +99,10 @@ class WebTest(unittest.TestCase):
                 self.assertEqual(regen.json()["ket_qua"]["caption"], "Tiêu đề mới thu hút hơn")
                 self.assertEqual(client.get(f"/api/video/{job}/tep/json").json()["caption"], "Tiêu đề mới thu hút hơn")
                 self.assertIn("hang_doi", client.get(f"/api/video/{job}/tep/json").json()["thoi_gian"])
+                regen_tags = client.post(f"/api/video/{job}/tao-lai-hashtag")
+                self.assertEqual(regen_tags.status_code, 200)
+                self.assertEqual(regen_tags.json()["ket_qua"]["hashtag"], ["#comtam", "#saigon"])
+                self.assertEqual(regen_tags.json()["ket_qua"]["caption"], "Tiêu đề mới thu hút hơn")
 
     def test_jobs_never_run_gpu_pipeline_concurrently(self):
         first_started = threading.Event()

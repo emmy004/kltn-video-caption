@@ -146,6 +146,9 @@ function hienKetQua(ketQua, ma) { // Hiển thị dữ liệu model bằng nút 
   phanTu('btn-regen').hidden = false;
   phanTu('btn-regen').disabled = false;
   phanTu('btn-regen').textContent = 'Tạo lại tiêu đề';
+  phanTu('btn-regen-tags').hidden = false;
+  phanTu('btn-regen-tags').disabled = false;
+  phanTu('btn-regen-tags').textContent = 'Tạo lại hashtag';
   phanTu('res-caption').textContent = ketQua.caption || ketQua.mo_ta || ''; // Không đưa caption vào innerHTML.
   phanTu('res-hashtags').replaceChildren(); // Xóa hashtag của lượt trước.
   for (const hashtag of ketQua.hashtag || []) { // Hiện từng hashtag theo thứ tự backend trả về.
@@ -208,7 +211,7 @@ function hienHieuNang(baoCao) { // Đọc báo cáo đo riêng của video vừa
     muc.append(ten, soDo); // Ghép hai phần của số đo.
     phanTu('performance-summary').appendChild(muc); // Đưa vào khối hiệu năng.
   } // Kết thúc bảng tổng hợp.
-  const tenTacVu = { sua_asr: 'Sửa phụ đề', dich_canh: 'Dịch cảnh', dich_canh_srt: 'Dịch cảnh phụ đề', dich_lai: 'Dịch lại', loc_canh_lang: 'Lọc khoảng lặng', tieu_de_hashtag: 'Tiêu đề và hashtag', kiem_dinh_tieu_de: 'Kiểm định tiêu đề', sua_tieu_de: 'Sửa tiêu đề', tong_hop: 'Tổng hợp' }; // Nhãn của từng lần gọi model.
+  const tenTacVu = { sua_asr: 'Sửa phụ đề', dich_canh: 'Dịch cảnh', dich_canh_srt: 'Dịch cảnh phụ đề', dich_lai: 'Dịch lại', loc_canh_lang: 'Lọc khoảng lặng', tieu_de_hashtag: 'Tiêu đề và hashtag', tao_lai_tieu_de: 'Tạo lại tiêu đề', tao_lai_hashtag: 'Tạo lại hashtag', kiem_dinh_tieu_de: 'Kiểm định tiêu đề', sua_tieu_de: 'Sửa tiêu đề', tong_hop: 'Tổng hợp' }; // Nhãn của từng lần gọi model.
   for (const luot of vistral.cac_luot || []) { // Mỗi phản hồi HTTP có một dòng đo riêng.
     const dong = document.createElement('tr'); // Tạo dòng trong bảng Vistral.
     const cacCot = [tenTacVu[luot.tac_vu] || luot.tac_vu, dinhDangSo(luot.so_token_prompt) + ' / ' + dinhDangSo(luot.so_token_sinh), dinhDangSo(luot.giay_doc_prompt_server), dinhDangSo(luot.giay_sinh_server), dinhDangSo(luot.token_giay_sinh), dinhDangSo(luot.giay_den_chu_dau), dinhDangSo(luot.giay_http), luot.loi ? 'Lỗi: ' + luot.loi : luot.ly_do_ket_thuc || 'Chưa có']; // Phân biệt đo server và đo phía client.
@@ -229,30 +232,54 @@ phanTu('btn-copy').addEventListener('click', async () => { // Sao chép bài đ�
     phanTu('status-text').textContent = 'Đã sao chép bài đăng.'; // Báo thành công sau khi ghi clipboard.
   } catch (error) { phanTu('status-text').textContent = 'Không sao chép tự động được; hãy chọn và chép nội dung.'; } // Không đổi kết quả xử lý khi clipboard lỗi.
 }); // Đăng ký xong nút sao chép.
-async function taoLaiTieuDe() { // Gọi lại bước tổng hợp tiêu đề/hashtag mà không chạy lại phân đoạn hay thị giác.
+async function chayTaoLai(idNut, duongDan, nhanMacDinh, thongBaoCho, loiNhan, thongBaoXong) {
   if (!maKetQua) return;
-  const nutTaoLai = phanTu('btn-regen');
-  nutTaoLai.disabled = true;
+  const nut = phanTu(idNut);
+  const nutTitle = phanTu('btn-regen');
+  const nutTags = phanTu('btn-regen-tags');
+  nutTitle.disabled = true;
+  nutTags.disabled = true;
   phanTu('btn-run').disabled = true;
-  nutTaoLai.textContent = 'Đang tạo lại…';
+  nut.textContent = 'Đang tạo lại…';
   phanTu('status-text').classList.remove('error');
-  phanTu('status-text').textContent = 'Đang tạo tiêu đề khác (chỉ gọi Vistral)…';
+  phanTu('status-text').textContent = thongBaoCho;
   try {
-    const duLieu = await docPhanHoi(await fetch('/api/video/' + encodeURIComponent(maKetQua) + '/tao-lai-tieu-de', { method: 'POST' }));
+    const duLieu = await docPhanHoi(await fetch('/api/video/' + encodeURIComponent(maKetQua) + duongDan, { method: 'POST' }));
     hienKetQua(duLieu.ket_qua, maKetQua);
-    const soLan = Array.isArray(duLieu.ket_qua?.lich_su_tieu_de) ? duLieu.ket_qua.lich_su_tieu_de.length : 2;
-    phanTu('status-text').textContent = 'Đã tạo tiêu đề mới (phương án ' + soLan + ').';
+    phanTu('status-text').textContent = thongBaoXong(duLieu.ket_qua);
   } catch (error) {
     phanTu('status-text').classList.add('error');
-    phanTu('status-text').textContent = 'Không tạo lại được tiêu đề: ' + error.message;
+    phanTu('status-text').textContent = loiNhan + error.message;
   } finally {
-    nutTaoLai.disabled = false;
-    nutTaoLai.textContent = 'Tạo lại tiêu đề';
+    nutTitle.disabled = false;
+    nutTags.disabled = false;
+    nut.textContent = nhanMacDinh;
     phanTu('btn-run').disabled = false;
   }
 }
 
-phanTu('btn-regen').addEventListener('click', taoLaiTieuDe);
+phanTu('btn-regen').addEventListener('click', () => chayTaoLai(
+  'btn-regen',
+  '/tao-lai-tieu-de',
+  'Tạo lại tiêu đề',
+  'Đang tạo tiêu đề khác (giữ nguyên hashtag)…',
+  'Không tạo lại được tiêu đề: ',
+  (kq) => {
+    const soLan = Array.isArray(kq?.lich_su_tieu_de) ? kq.lich_su_tieu_de.length : 2;
+    return 'Đã tạo tiêu đề mới (phương án ' + soLan + ').';
+  },
+));
+phanTu('btn-regen-tags').addEventListener('click', () => chayTaoLai(
+  'btn-regen-tags',
+  '/tao-lai-hashtag',
+  'Tạo lại hashtag',
+  'Đang tạo bộ hashtag khác (giữ nguyên tiêu đề)…',
+  'Không tạo lại được hashtag: ',
+  (kq) => {
+    const soLan = Array.isArray(kq?.lich_su_hashtag) ? kq.lich_su_hashtag.length : 2;
+    return 'Đã tạo bộ hashtag mới (lần ' + soLan + ').';
+  },
+));
 phanTu('btn-run').addEventListener('click', guiVideo); // Nút chính gửi video lên API.
 phanTu('btn-cancel').addEventListener('click', huyVideo); // Hủy upload hoặc công việc đang chạy.
 kiemTraKetNoi(); // Kiểm tra kết nối một lần khi trang đã tải xong.
