@@ -18,7 +18,7 @@
       <!-- Chọn tệp, xem trước và bắt đầu một lượt xử lý. -->
       <section class="card upload-panel" aria-labelledby="upload-heading">
         <h2 id="upload-heading">Video của bạn</h2>
-        <p class="muted">Tối đa 60 giây · 150 MB</p>
+        <p class="muted">Video tải lên: tối đa 60 giây · 150 MB</p>
         <label class="file-picker" for="video-file"><span class="upload-icon" aria-hidden="true">＋</span>
           <strong>Chọn video</strong><span id="file-name">MP4, MOV hoặc WebM</span></label>
         <input id="video-file" class="file-input" type="file" accept="video/*">
@@ -38,15 +38,17 @@
           <div id="res-hashtags" class="hashtags"></div>
           <div class="actions"><button id="btn-regen" class="button secondary" type="button" hidden>Tạo lại tiêu đề</button>
             <button id="btn-regen-tags" class="button secondary" type="button" hidden>Tạo lại hashtag</button>
-            <button id="btn-copy" class="button secondary" type="button">Sao chép bài đăng</button>
             <a id="dl-json" class="button secondary" download="ket_qua.json">Tải kết quả JSON</a>
             <a id="dl-srt" class="button secondary" download="phu_de.srt">Tải phụ đề SRT</a></div>
           <section class="timing" aria-labelledby="timing-heading"><h3 id="timing-heading">Thời gian xử lý</h3>
-            <p id="res-time" class="total-time"></p><dl id="stage-times" class="stage-times"></dl>
-            <p class="muted">Thời gian xử lý không gồm tải tệp lên, tải kết quả và thời gian khởi động phiên.</p></section>
+            <p id="res-time" class="total-time"></p><p id="wait-breakdown" class="muted" hidden></p><dl id="stage-times" class="stage-times"></dl>
+            <p class="muted">Thời gian xử lý chỉ tính trên backend; phần lệch với tổng thời gian chờ là gửi tệp lên, kiểm tra video, thăm dò trạng thái và độ trễ mạng.</p></section>
           <details id="performance-panel" class="performance" hidden><summary>Chi tiết hiệu năng</summary>
             <dl id="performance-summary" class="stage-times"></dl>
             <p class="muted">VRAM/RAM là mức cao nhất quan sát khi lấy mẫu. Tốc độ sinh dùng thời gian do Vistral server trả về.</p>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Các lượt mô tả hình ảnh InternVideo2">
+              <table><caption>Các lượt mô tả hình ảnh (InternVideo2)</caption><thead><tr><th>Đoạn thời gian</th><th>Khung hình</th><th>Đọc &amp; mờ mặt (s)</th><th>Suy luận GPU (s)</th><th>Token / Tổng (s)</th><th>Trạng thái &amp; mô tả (EN)</th></tr></thead><tbody id="internvideo-calls"></tbody></table>
+            </div>
             <div class="table-scroll" tabindex="0" role="region" aria-label="Các lượt gọi Vistral">
               <table><caption>Các lượt gọi Vistral</caption><thead><tr><th>Tác vụ</th><th>Token vào / ra</th><th>Đọc prompt (s)</th><th>Sinh (s)</th><th>Token/s</th><th>Chữ đầu (s)</th><th>Tổng HTTP (s)</th><th>Kết thúc</th></tr></thead><tbody id="vistral-calls"></tbody></table>
             </div>

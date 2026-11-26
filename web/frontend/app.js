@@ -3,6 +3,7 @@ let maKetQua = null; // Mã job đã hoàn thành gần nhất để tạo lại
 let diaChiXemTruoc = null; // URL tạm của video trên máy người dùng.
 let boDemCho = null; // Bộ đếm thời gian chờ trên trình duyệt.
 let batDauCho = 0; // Mốc bắt đầu gửi tệp, khác thời gian xử lý của server.
+let giayTaiLen = null; // Thời gian gửi tệp + khởi tạo job trước khi bắt đầu thăm dò kết quả.
 let boHuyTaiLen = null; // Hủy kết nối upload khi backend đã nhận yêu cầu hủy.
 let boTheoDoi = null; // Mỗi lúc chỉ giữ một lịch hỏi trạng thái.
 let dangYeuCauHuy = false; // Phân biệt upload bị hủy với lỗi tải tệp.
@@ -61,7 +62,10 @@ async function guiVideo() { // Tải tệp lên và bắt đầu theo dõi công
   phanTu('status-text').textContent = 'Đang tải video lên…'; // Không báo GPU đang chạy khi chỉ mới upload.
   phanTu('result-card').hidden = true; // Ẩn kết quả cũ để tránh nhầm với video mới.
   phanTu('empty-state').hidden = false; // Giữ vùng kết quả trong trạng thái chờ.
+  phanTu('wait-breakdown').hidden = true;
+  phanTu('wait-breakdown').textContent = '';
   batDauCho = performance.now(); // Ghi mốc chờ trên trình duyệt.
+  giayTaiLen = null;
   clearInterval(boDemCho); // Dọn bộ đếm cũ nếu lượt trước bị ngắt.
   boDemCho = setInterval(() => { // Cập nhật thời gian chờ, không giả lập phần trăm hoàn thành.
     phanTu('elapsed-time').textContent = 'Đã chờ ' + ((performance.now() - batDauCho) / 1000).toFixed(0) + ' giây, gồm tải lên và xếp hàng.'; // Phân biệt thời gian chờ với thời gian suy luận.
@@ -74,6 +78,7 @@ async function guiVideo() { // Tải tệp lên và bắt đầu theo dõi công
     const form = new FormData(); // Tạo payload multipart cho FastAPI UploadFile.
     form.append('video', video); // Tên trường khớp API backend.
     await docPhanHoi(await fetch('/api/video?ma=' + encodeURIComponent(maCongViec), { method: 'POST', body: form, signal: boHuyTaiLen.signal })); // Upload gắn với mã đã cấp.
+    giayTaiLen = (performance.now() - batDauCho) / 1000;
     boHuyTaiLen = null; // Upload đã xong, hủy tiếp theo tác động vào pipeline.
     await theoDoi(maCongViec); // Bắt đầu hỏi tiến độ theo mã vừa nhận.
   } catch (error) { // Phân biệt ngắt upload có chủ đích với lỗi mạng.
@@ -123,7 +128,20 @@ async function theoDoi(ma) { // Theo dõi đúng một job cho đến khi xong h
     } // Kết thúc nhánh hủy.
     if (job.trang_thai === 'hoan_thanh') { // Chỉ hiện kết quả khi server đã ghi file xong.
       clearInterval(boDemCho); // Dừng đếm thời gian chờ.
-      phanTu('elapsed-time').textContent = 'Tổng thời gian chờ: ' + ((performance.now() - batDauCho) / 1000).toFixed(1) + ' giây.'; // Số đo phía trình duyệt.
+      const tongCho = (performance.now() - batDauCho) / 1000;
+      const xuLy = job.ket_qua?.thoi_gian?.xu_ly;
+      if (Number.isFinite(xuLy)) {
+        const chenhLech = Math.max(0, tongCho - xuLy);
+        phanTu('elapsed-time').textContent = 'Tổng thời gian chờ: ' + tongCho.toFixed(1) + ' giây (xử lý ' + xuLy.toFixed(2) + ' giây, ngoài xử lý ' + chenhLech.toFixed(2) + ' giây).';
+        const chiTietCho = Number.isFinite(giayTaiLen)
+          ? 'Khoảng lệch ' + chenhLech.toFixed(2) + ' giây gồm: tải video lên & kiểm tra tệp ~' + Math.min(chenhLech, giayTaiLen).toFixed(2) + ' giây; thăm dò trạng thái (1,2 giây/lần), ghi/tải kết quả & độ trễ mạng ~' + Math.max(0, chenhLech - giayTaiLen).toFixed(2) + ' giây.'
+          : 'Khoảng lệch ' + chenhLech.toFixed(2) + ' giây gồm: tải video lên, kiểm tra tệp, thăm dò trạng thái (1,2 giây/lần) và độ trễ mạng.';
+        phanTu('wait-breakdown').textContent = chiTietCho;
+        phanTu('wait-breakdown').hidden = false;
+      } else {
+        phanTu('elapsed-time').textContent = 'Tổng thời gian chờ: ' + tongCho.toFixed(1) + ' giây.'; // Số đo phía trình duyệt.
+        phanTu('wait-breakdown').hidden = true;
+      }
       hienKetQua(job.ket_qua, ma); // Hiện nội dung, thời gian và đường tải file.
       phanTu('status-text').textContent = 'Đã xử lý xong.'; // Thông báo hoàn tất.
       ketThucLuot(); // Cho phép gửi video tiếp theo.
@@ -171,7 +189,7 @@ function hienKetQua(ketQua, ma) { // Hiển thị dữ liệu model bằng nút 
     muc.append(ten, giaTri); // Ghép tên và giá trị.
     phanTu('stage-times').appendChild(muc); // Thêm giai đoạn vào bảng số đo.
   } // Kết thúc hiển thị thời gian.
-  hienHieuNang(ketQua.hieu_nang); // Hiện số đo nếu pipeline có hỗ trợ.
+  hienHieuNang(ketQua.hieu_nang, ketQua.hinh_anh_en); // Hiện số đo và chi tiết InternVideo2/Vistral nếu pipeline có hỗ trợ.
   phanTu('res-subs').replaceChildren(); // Xóa phụ đề cũ.
   for (const phuDe of ketQua.phu_de || []) { // Duyệt các đoạn phụ đề của video mới.
     const dong = document.createElement('li'); // Mỗi đoạn là một dòng danh sách.
@@ -188,15 +206,24 @@ function dinhDangSo(giaTri, donVi = '') { // Giữ trường thiếu khác với
   return Number.isFinite(giaTri) ? giaTri.toFixed(2) + donVi : 'Chưa có số đo'; // Chỉ làm tròn khi hiển thị.
 } // Kết thúc định dạng số đo.
 
-function hienHieuNang(baoCao) { // Đọc báo cáo đo riêng của video vừa xử lý.
+function hienHieuNang(baoCao, hinhAnhEn = []) { // Đọc báo cáo đo riêng của video vừa xử lý.
   phanTu('performance-panel').hidden = !baoCao; // Tương thích với notebook Colab cũ chưa đo chi tiết.
   phanTu('performance-summary').replaceChildren(); // Bỏ số đo của video trước.
+  phanTu('internvideo-calls').replaceChildren(); // Bỏ các lượt InternVideo2 của video trước.
   phanTu('vistral-calls').replaceChildren(); // Bỏ các lượt gọi trước.
   if (!baoCao) return; // Không tạo số đo khi backend chưa có báo cáo.
   const vistral = baoCao.vistral || {}; // Các lượt gọi và tốc độ gộp của Vistral.
+  const nhomInternVideo = Array.isArray(baoCao.internvideo) ? baoCao.internvideo : [];
   const taiNguyen = baoCao.tai_nguyen || {}; // Số đo RAM và từng GPU.
   const ram = taiNguyen.ram_quan_sat || {}; // Đỉnh RAM quan sát trong lượt này.
+  const tongDoanIV = nhomInternVideo.reduce((tong, nhom) => tong + (Array.isArray(nhom.cac_doan) ? nhom.cac_doan.length : Number(nhom.so_doan_yeu_cau) || 0), 0);
+  const tongFrameDoc = nhomInternVideo.reduce((tong, nhom) => tong + (Number(nhom.so_frame_doc) || 0), 0);
+  const tongFrameDungLai = nhomInternVideo.reduce((tong, nhom) => tong + (Number(nhom.so_frame_dung_lai) || 0), 0);
   const cacSoDo = [['Vistral · tốc độ sinh gộp', dinhDangSo(vistral.token_giay_sinh, ' token/s')], ['Vistral · số lượt gọi', Number.isFinite(vistral.so_luot) ? String(vistral.so_luot) : 'Chưa có số đo']]; // Tách tốc độ sinh khỏi tổng thời gian HTTP.
+  if (nhomInternVideo.length > 0) {
+    cacSoDo.push(['InternVideo2 · số đoạn / lượt', tongDoanIV + ' đoạn / ' + nhomInternVideo.length + ' lượt']);
+    cacSoDo.push(['InternVideo2 · khung hình', tongFrameDoc + ' đọc / ' + tongFrameDungLai + ' tái dùng']);
+  }
   for (const gpu of taiNguyen.gpu_quan_sat || []) { // Hiện từng GPU vật lý do NVML nhận diện.
     cacSoDo.push(['GPU ' + gpu.chi_so_nvml + ' · VRAM cao nhất', dinhDangSo(gpu.peak_da_dung_mib, ' MiB')]); // Toàn GPU gồm cả các tiến trình khác.
     if (Number.isFinite(gpu.peak_vistral_mib)) cacSoDo.push(['GPU ' + gpu.chi_so_nvml + ' · riêng Vistral', dinhDangSo(gpu.peak_vistral_mib, ' MiB')]); // Không nhầm VRAM Python với llama-server.
@@ -222,16 +249,41 @@ function hienHieuNang(baoCao) { // Đọc báo cáo đo riêng của video vừa
     } // Kết thúc các cột.
     phanTu('vistral-calls').appendChild(dong); // Hiện lượt gọi đã đo.
   } // Kết thúc danh sách lượt gọi.
+  const dsMoTaEn = Array.isArray(hinhAnhEn) ? hinhAnhEn : [];
+  for (const nhom of nhomInternVideo) {
+    const cacDoan = Array.isArray(nhom.cac_doan) ? nhom.cac_doan : [];
+    const nhanDoan = cacDoan.length
+      ? cacDoan.map((d) => Number(d.bat_dau).toFixed(2) + '–' + Number(d.ket_thuc).toFixed(2) + 's').join(', ')
+      : dinhDangSo(nhom.bat_dau, 's') + '–' + dinhDangSo(nhom.ket_thuc, 's');
+    const cacLuotIV = Array.isArray(nhom.cac_luot) ? nhom.cac_luot : [];
+    const giaySuyLuan = cacLuotIV.reduce((t, l) => t + (Number(l.giay_suy_luan) || Number(l.giay_thu) || 0) + (Number(l.giay_chuyen_tensor) || 0), 0);
+    const tongTokenIV = cacLuotIV.reduce((t, l) => t + (Array.isArray(l.so_token_van_ban_tra_ve) ? l.so_token_van_ban_tra_ve.reduce((a, b) => a + (Number(b) || 0), 0) : 0), 0);
+    const trangThaiIV = cacLuotIV.map((l) => l.trang_thai).filter(Boolean).join(', ') || 'Chưa có';
+    let moTaNhom = Array.isArray(nhom.mo_ta_en) ? nhom.mo_ta_en : [];
+    if (!moTaNhom.length && cacDoan.length && dsMoTaEn.length) {
+      moTaNhom = cacDoan.map((d) => {
+        const khop = dsMoTaEn.find((x) => Math.abs(Number(x.bat_dau) - Number(d.bat_dau)) < 0.05 && Math.abs(Number(x.ket_thuc) - Number(d.ket_thuc)) < 0.05);
+        return khop ? khop.en : '';
+      }).filter(Boolean);
+    }
+    const dong = document.createElement('tr');
+    const cacCotIV = [
+      nhanDoan + (cacDoan.length ? ' (' + cacDoan.length + ' đoạn)' : ''),
+      (Number.isFinite(nhom.so_frame_doc) ? nhom.so_frame_doc : 0) + ' / ' + (Number.isFinite(nhom.so_frame_dung_lai) ? nhom.so_frame_dung_lai : 0),
+      dinhDangSo(nhom.giay_doc_khung_hinh),
+      cacLuotIV.length ? giaySuyLuan.toFixed(2) : 'Chưa có số đo',
+      tongTokenIV + ' / ' + dinhDangSo(nhom.giay),
+      trangThaiIV + (moTaNhom.length ? ' · ' + moTaNhom.join(' | ') : ''),
+    ];
+    for (const giaTri of cacCotIV) {
+      const cot = document.createElement('td');
+      cot.textContent = giaTri;
+      dong.appendChild(cot);
+    }
+    phanTu('internvideo-calls').appendChild(dong);
+  }
   phanTu('performance-warnings').textContent = (taiNguyen.canh_bao || []).join(' '); // Báo trường hợp không đọc được bộ nhớ hoặc timing.
 } // Kết thúc hiển thị hiệu năng.
-
-phanTu('btn-copy').addEventListener('click', async () => { // Sao chép bài đăng để dùng trên mạng xã hội.
-  try { // Clipboard có thể bị trình duyệt từ chối.
-    const hashtags = Array.from(phanTu('res-hashtags').children, the => the.textContent).join(' '); // Ghép các hashtag đang hiển thị.
-    await navigator.clipboard.writeText(phanTu('res-caption').textContent + '\n' + hashtags); // Sao chép caption cùng hashtag.
-    phanTu('status-text').textContent = 'Đã sao chép bài đăng.'; // Báo thành công sau khi ghi clipboard.
-  } catch (error) { phanTu('status-text').textContent = 'Không sao chép tự động được; hãy chọn và chép nội dung.'; } // Không đổi kết quả xử lý khi clipboard lỗi.
-}); // Đăng ký xong nút sao chép.
 async function chayTaoLai(idNut, duongDan, nhanMacDinh, thongBaoCho, loiNhan, thongBaoXong) {
   if (!maKetQua) return;
   const nut = phanTu(idNut);
