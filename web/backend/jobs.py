@@ -40,7 +40,7 @@ class JobService:
             job["buoc"] = "Đang hủy…" if job_id in self.running else "Đã hủy"
             return dict(job)
 
-    def run(self, job_id: str, video_path: Path, out_dir: Path):
+    def run(self, job_id: str, video_path: Path, out_dir: Path, thoi_gian_tai_len: dict | None = None):
         bat_dau_cho = time.perf_counter()  # Bắt đầu đo phần chờ khóa GPU.
         acquired = False  # Chỉ nhả khóa nếu lượt này đã lấy khóa thành công.
         with self.state_lock:
@@ -64,16 +64,29 @@ class JobService:
                 self.running.add(job_id)  # Từ đây hủy phải chờ pipeline thoát.
                 self.jobs[job_id]["trang_thai"] = "dang_xu_ly"
             giay_cho = time.perf_counter() - bat_dau_cho
+            moc_xep_hang = (thoi_gian_tai_len or {}).get("moc_xep_hang")
+            giay_khoi_dong_luong = round(max(0.0, bat_dau_cho - moc_xep_hang), 3) if moc_xep_hang is not None else 0.0
             options = {"kiem_tra_huy": kiem_tra_huy} if "kiem_tra_huy" in inspect.signature(self.pipeline.xu_ly).parameters else {}
             kq = self.pipeline.xu_ly(video_path, out_dir, bao_tien_do, **options)
             kiem_tra_huy()  # Không công bố kết quả nếu người dùng đã hủy trong lần suy luận cuối.
-            kq.setdefault("thoi_gian", {})["hang_doi"] = round(giay_cho, 3)
+            thoi_gian_kq = kq.setdefault("thoi_gian", {})
+            thoi_gian_kq["hang_doi"] = round(giay_cho, 3)
+            ngoai_xu_ly = {
+                "luu_tep_tam": float((thoi_gian_tai_len or {}).get("luu_tep_tam") or 0.0),
+                "kiem_tra_video_cv2": float((thoi_gian_tai_len or {}).get("kiem_tra_video_cv2") or 0.0),
+                "khoi_dong_luong": giay_khoi_dong_luong,
+                "hang_doi": round(giay_cho, 3),
+            }
+            thoi_gian_kq["ngoai_xu_ly_chi_tiet"] = ngoai_xu_ly
+            bat_dau_luu = time.perf_counter()
             (out_dir / "ket_qua.json").write_text(json.dumps(kq, ensure_ascii=False, indent=2), encoding="utf-8")
+            ngoai_xu_ly["luu_ket_qua_json"] = round(time.perf_counter() - bat_dau_luu, 3)
             with self.state_lock:
                 kiem_tra_huy()  # Giải quyết cả tình huống hủy đúng lúc ghi JSON.
                 self.jobs[job_id]["ket_qua"] = kq  # Đưa kết quả vào kho job.
                 self.jobs[job_id]["trang_thai"] = "hoan_thanh"  # Chỉ hoàn thành sau khi file JSON đã ghi xong.
                 self.jobs[job_id]["buoc"] = "Đã xong"  # Nội dung hiển thị ở giao diện.
+                self.jobs[job_id]["_ts_xong_server"] = time.perf_counter()
         except JobCancelled:
             with self.state_lock:
                 self.jobs[job_id].update(trang_thai="da_huy", buoc="Đã hủy", ket_qua=None, loi=None)

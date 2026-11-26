@@ -41,13 +41,13 @@
             <a id="dl-json" class="button secondary" download="ket_qua.json">Tải kết quả JSON</a>
             <a id="dl-srt" class="button secondary" download="phu_de.srt">Tải phụ đề SRT</a></div>
           <section class="timing" aria-labelledby="timing-heading"><h3 id="timing-heading">Thời gian xử lý</h3>
-            <p id="res-time" class="total-time"></p><p id="wait-breakdown" class="muted" hidden></p><dl id="stage-times" class="stage-times"></dl>
-            <p class="muted">Thời gian xử lý chỉ tính trên backend; phần lệch với tổng thời gian chờ là gửi tệp lên, kiểm tra video, thăm dò trạng thái và độ trễ mạng.</p></section>
+            <p id="res-time" class="total-time"></p><p id="wait-breakdown" class="muted" hidden></p><dl id="wait-latency-list" class="stage-times compact-grid" hidden></dl><dl id="stage-times" class="stage-times"></dl>
+            <p class="muted">Thời gian xử lý chỉ tính trên backend; phần lệch ngoài xử lý được đo tách riêng từng chặng gửi tệp, kiểm tra video, hàng đợi, ghi JSON và thăm dò.</p></section>
           <details id="performance-panel" class="performance" hidden><summary>Chi tiết hiệu năng</summary>
             <dl id="performance-summary" class="stage-times"></dl>
-            <p class="muted">VRAM/RAM là mức cao nhất quan sát khi lấy mẫu. Tốc độ sinh dùng thời gian do Vistral server trả về.</p>
+            <p class="muted">VRAM/RAM là mức cao nhất quan sát khi lấy mẫu (thống kê cả 3 model và phần VRAM trống từng GPU). Tốc độ sinh dùng thời gian do Vistral server trả về.</p>
             <div class="table-scroll" tabindex="0" role="region" aria-label="Các lượt mô tả hình ảnh InternVideo2">
-              <table><caption>Chi tiết công việc mô tả cảnh (InternVideo2)</caption><thead><tr><th>Đoạn &amp; loại</th><th>Lô &amp; khung hình</th><th>Thời gian (đọc / GPU)</th><th>Token / Trạng thái</th><th>Mô tả cảnh (EN)</th></tr></thead><tbody id="internvideo-calls"></tbody></table>
+              <table class="iv-table"><caption>Chi tiết công việc mô tả cảnh (InternVideo2)</caption><thead><tr><th>Đoạn &amp; loại</th><th>Lô / Khung hình / Thời gian</th><th>Token / Trạng thái</th><th>Mô tả cảnh (EN)</th></tr></thead><tbody id="internvideo-calls"></tbody></table>
             </div>
             <div class="table-scroll" tabindex="0" role="region" aria-label="Các lượt gọi Vistral">
               <table><caption>Các lượt gọi Vistral</caption><thead><tr><th>Tác vụ</th><th>Token vào / ra</th><th>Đọc prompt (s)</th><th>Sinh (s)</th><th>Token/s</th><th>Chữ đầu (s)</th><th>Tổng HTTP (s)</th><th>Kết thúc</th></tr></thead><tbody id="vistral-calls"></tbody></table>

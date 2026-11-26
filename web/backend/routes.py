@@ -1,5 +1,6 @@
 """API upload, trạng thái và tải kết quả; thêm endpoint video tại đây."""
 import threading
+import time
 from pathlib import Path
 import cv2
 from fastapi import APIRouter, File, HTTPException, UploadFile, Request
@@ -35,6 +36,7 @@ def create_video_router(service):
         job_dir.mkdir(parents=True, exist_ok=True)
         tep_video = job_dir / (Path(video.filename or "video.mp4").name)
         # Cấu hình và kiểm tra dữ liệu trước khi xử lý.
+        bat_dau_nhan = time.perf_counter()
         size = 0
         with tep_video.open("wb") as output:
             while chunk := await video.read(1024 * 1024):
@@ -43,11 +45,13 @@ def create_video_router(service):
                     tep_video.unlink(missing_ok=True)
                     raise HTTPException(413, "Video vượt 150 MiB")
                 output.write(chunk)
+        xong_ghi_tep = time.perf_counter()
         cap = cv2.VideoCapture(str(tep_video))
         fps = cap.get(cv2.CAP_PROP_FPS)
         count = cap.get(cv2.CAP_PROP_FRAME_COUNT)
         valid = cap.isOpened() and fps > 0 and count > 0
         cap.release()
+        xong_kiem_tra = time.perf_counter()
         if not valid or count / fps > 60.5:
             raise HTTPException(400, "Cần video đọc được, thời lượng không quá 60 giây")
 
@@ -60,7 +64,16 @@ def create_video_router(service):
             service.cancel(job_id)  # Không tự chạy một upload mà trình duyệt đã ngắt.
             return JSONResponse({"ma": job_id})
 
-        threading.Thread(target=service.run, args=(job_id, tep_video, job_dir / "out"), daemon=True).start()
+        thoi_gian_tai_len = {
+            "luu_tep_tam": round(xong_ghi_tep - bat_dau_nhan, 3),
+            "kiem_tra_video_cv2": round(xong_kiem_tra - xong_ghi_tep, 3),
+            "moc_xep_hang": xong_kiem_tra,
+        }
+        threading.Thread(
+            target=service.run,
+            args=(job_id, tep_video, job_dir / "out", thoi_gian_tai_len),
+            daemon=True,
+        ).start()
         return JSONResponse({"ma": job_id})
 
     @router.get("/api/video/{job_id}")
@@ -68,7 +81,11 @@ def create_video_router(service):
         if job_id not in KHO_CONG_VIEC:
             raise HTTPException(404, "Không tìm thấy job")
         with KHOA_LUONG:
-            return dict(KHO_CONG_VIEC[job_id])  # Chụp trạng thái dưới khóa, không trả dict đang bị cập nhật.
+            trang_thai = {k: v for k, v in KHO_CONG_VIEC[job_id].items() if not k.startswith("_")}
+            ts_xong = KHO_CONG_VIEC[job_id].get("_ts_xong_server")
+            if trang_thai.get("trang_thai") == "hoan_thanh" and ts_xong is not None:
+                trang_thai["do_tre_tham_do_giay"] = round(max(0.0, time.perf_counter() - ts_xong), 3)
+            return trang_thai  # Chụp trạng thái dưới khóa, không trả dict đang bị cập nhật.
 
     @router.get("/api/video/{job_id}/tep/{loai}")
     def tai_ket_qua_tep(job_id: str, loai: str):
