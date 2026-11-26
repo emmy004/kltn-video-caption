@@ -189,7 +189,7 @@ function hienKetQua(ketQua, ma) { // Hiển thị dữ liệu model bằng nút 
     muc.append(ten, giaTri); // Ghép tên và giá trị.
     phanTu('stage-times').appendChild(muc); // Thêm giai đoạn vào bảng số đo.
   } // Kết thúc hiển thị thời gian.
-  hienHieuNang(ketQua.hieu_nang, ketQua.hinh_anh_en); // Hiện số đo và chi tiết InternVideo2/Vistral nếu pipeline có hỗ trợ.
+  hienHieuNang(ketQua.hieu_nang, ketQua); // Hiện số đo và chi tiết InternVideo2/Vistral nếu pipeline có hỗ trợ.
   phanTu('res-subs').replaceChildren(); // Xóa phụ đề cũ.
   for (const phuDe of ketQua.phu_de || []) { // Duyệt các đoạn phụ đề của video mới.
     const dong = document.createElement('li'); // Mỗi đoạn là một dòng danh sách.
@@ -206,7 +206,7 @@ function dinhDangSo(giaTri, donVi = '') { // Giữ trường thiếu khác với
   return Number.isFinite(giaTri) ? giaTri.toFixed(2) + donVi : 'Chưa có số đo'; // Chỉ làm tròn khi hiển thị.
 } // Kết thúc định dạng số đo.
 
-function hienHieuNang(baoCao, hinhAnhEn = []) { // Đọc báo cáo đo riêng của video vừa xử lý.
+function hienHieuNang(baoCao, ketQua = null) { // Đọc báo cáo đo riêng của video vừa xử lý.
   phanTu('performance-panel').hidden = !baoCao; // Tương thích với notebook Colab cũ chưa đo chi tiết.
   phanTu('performance-summary').replaceChildren(); // Bỏ số đo của video trước.
   phanTu('internvideo-calls').replaceChildren(); // Bỏ các lượt InternVideo2 của video trước.
@@ -214,15 +214,20 @@ function hienHieuNang(baoCao, hinhAnhEn = []) { // Đọc báo cáo đo riêng c
   if (!baoCao) return; // Không tạo số đo khi backend chưa có báo cáo.
   const vistral = baoCao.vistral || {}; // Các lượt gọi và tốc độ gộp của Vistral.
   const nhomInternVideo = Array.isArray(baoCao.internvideo) ? baoCao.internvideo : [];
+  const thongTinMoHinh = (ketQua && ketQua.thong_tin_mo_hinh) || {};
   const taiNguyen = baoCao.tai_nguyen || {}; // Số đo RAM và từng GPU.
   const ram = taiNguyen.ram_quan_sat || {}; // Đỉnh RAM quan sát trong lượt này.
   const tongDoanIV = nhomInternVideo.reduce((tong, nhom) => tong + (Array.isArray(nhom.cac_doan) ? nhom.cac_doan.length : Number(nhom.so_doan_yeu_cau) || 0), 0);
   const tongFrameDoc = nhomInternVideo.reduce((tong, nhom) => tong + (Number(nhom.so_frame_doc) || 0), 0);
   const tongFrameDungLai = nhomInternVideo.reduce((tong, nhom) => tong + (Number(nhom.so_frame_dung_lai) || 0), 0);
+  const tongGiayDocIV = nhomInternVideo.reduce((tong, nhom) => tong + (Number(nhom.giay_doc_khung_hinh) || 0), 0);
+  const tongGiayGpuIV = nhomInternVideo.reduce((tong, nhom) => tong + (Array.isArray(nhom.cac_luot) ? nhom.cac_luot.reduce((t, l) => t + (Number(l.giay_suy_luan) || Number(l.giay_thu) || 0), 0) : 0), 0);
   const cacSoDo = [['Vistral · tốc độ sinh gộp', dinhDangSo(vistral.token_giay_sinh, ' token/s')], ['Vistral · số lượt gọi', Number.isFinite(vistral.so_luot) ? String(vistral.so_luot) : 'Chưa có số đo']]; // Tách tốc độ sinh khỏi tổng thời gian HTTP.
   if (nhomInternVideo.length > 0) {
-    cacSoDo.push(['InternVideo2 · số đoạn / lượt', tongDoanIV + ' đoạn / ' + nhomInternVideo.length + ' lượt']);
-    cacSoDo.push(['InternVideo2 · khung hình', tongFrameDoc + ' đọc / ' + tongFrameDungLai + ' tái dùng']);
+    const beamIV = Number.isFinite(thongTinMoHinh.internvideo_num_beams) ? ' · beam ' + thongTinMoHinh.internvideo_num_beams : '';
+    cacSoDo.push(['InternVideo2 · đoạn / lô', tongDoanIV + ' đoạn / ' + nhomInternVideo.length + ' lô' + beamIV]);
+    cacSoDo.push(['InternVideo2 · đọc & mờ mặt / GPU', dinhDangSo(tongGiayDocIV, 's') + ' / ' + dinhDangSo(tongGiayGpuIV, 's')]);
+    cacSoDo.push(['InternVideo2 · khung hình', tongFrameDoc + ' đọc mới / ' + tongFrameDungLai + ' tái dùng']);
   }
   for (const gpu of taiNguyen.gpu_quan_sat || []) { // Hiện từng GPU vật lý do NVML nhận diện.
     cacSoDo.push(['GPU ' + gpu.chi_so_nvml + ' · VRAM cao nhất', dinhDangSo(gpu.peak_da_dung_mib, ' MiB')]); // Toàn GPU gồm cả các tiến trình khác.
@@ -249,38 +254,70 @@ function hienHieuNang(baoCao, hinhAnhEn = []) { // Đọc báo cáo đo riêng c
     } // Kết thúc các cột.
     phanTu('vistral-calls').appendChild(dong); // Hiện lượt gọi đã đo.
   } // Kết thúc danh sách lượt gọi.
-  const dsMoTaEn = Array.isArray(hinhAnhEn) ? hinhAnhEn : [];
-  for (const nhom of nhomInternVideo) {
-    const cacDoan = Array.isArray(nhom.cac_doan) ? nhom.cac_doan : [];
-    const nhanDoan = cacDoan.length
-      ? cacDoan.map((d) => Number(d.bat_dau).toFixed(2) + '–' + Number(d.ket_thuc).toFixed(2) + 's').join(', ')
-      : dinhDangSo(nhom.bat_dau, 's') + '–' + dinhDangSo(nhom.ket_thuc, 's');
+  const hinhAnhEn = Array.isArray(ketQua?.hinh_anh_en) ? ketQua.hinh_anh_en : [];
+  const quanSatIV = Array.isArray(thongTinMoHinh.khoang_thi_giac_da_quan_sat) ? thongTinMoHinh.khoang_thi_giac_da_quan_sat : [];
+  const timeline = Array.isArray(ketQua?.phan_doan?.timeline) ? ketQua.phan_doan.timeline : [];
+  const quyetDinh = Array.isArray(ketQua?.quyet_dinh_canh) ? ketQua.quyet_dinh_canh : [];
+  let chiSoDoan = 0;
+  for (let viTriNhom = 0; viTriNhom < nhomInternVideo.length; viTriNhom++) {
+    const nhom = nhomInternVideo[viTriNhom];
+    const cacDoan = Array.isArray(nhom.cac_doan) && nhom.cac_doan.length
+      ? nhom.cac_doan
+      : [{ bat_dau: nhom.bat_dau, ket_thuc: nhom.ket_thuc }];
     const cacLuotIV = Array.isArray(nhom.cac_luot) ? nhom.cac_luot : [];
-    const giaySuyLuan = cacLuotIV.reduce((t, l) => t + (Number(l.giay_suy_luan) || Number(l.giay_thu) || 0) + (Number(l.giay_chuyen_tensor) || 0), 0);
-    const tongTokenIV = cacLuotIV.reduce((t, l) => t + (Array.isArray(l.so_token_van_ban_tra_ve) ? l.so_token_van_ban_tra_ve.reduce((a, b) => a + (Number(b) || 0), 0) : 0), 0);
-    const trangThaiIV = cacLuotIV.map((l) => l.trang_thai).filter(Boolean).join(', ') || 'Chưa có';
-    let moTaNhom = Array.isArray(nhom.mo_ta_en) ? nhom.mo_ta_en : [];
-    if (!moTaNhom.length && cacDoan.length && dsMoTaEn.length) {
-      moTaNhom = cacDoan.map((d) => {
-        const khop = dsMoTaEn.find((x) => Math.abs(Number(x.bat_dau) - Number(d.bat_dau)) < 0.05 && Math.abs(Number(x.ket_thuc) - Number(d.ket_thuc)) < 0.05);
-        return khop ? khop.en : '';
-      }).filter(Boolean);
+    const giayChuyen = cacLuotIV.reduce((t, l) => t + (Number(l.giay_chuyen_tensor) || 0), 0);
+    const giaySuyLuan = cacLuotIV.reduce((t, l) => t + (Number(l.giay_suy_luan) || Number(l.giay_thu) || 0), 0);
+    const tokenTheoDoan = [];
+    for (const luot of cacLuotIV) {
+      if (Array.isArray(luot.so_token_van_ban_tra_ve)) {
+        tokenTheoDoan.push(...luot.so_token_van_ban_tra_ve);
+      }
     }
-    const dong = document.createElement('tr');
-    const cacCotIV = [
-      nhanDoan + (cacDoan.length ? ' (' + cacDoan.length + ' đoạn)' : ''),
-      (Number.isFinite(nhom.so_frame_doc) ? nhom.so_frame_doc : 0) + ' / ' + (Number.isFinite(nhom.so_frame_dung_lai) ? nhom.so_frame_dung_lai : 0),
-      dinhDangSo(nhom.giay_doc_khung_hinh),
-      cacLuotIV.length ? giaySuyLuan.toFixed(2) : 'Chưa có số đo',
-      tongTokenIV + ' / ' + dinhDangSo(nhom.giay),
-      trangThaiIV + (moTaNhom.length ? ' · ' + moTaNhom.join(' | ') : ''),
-    ];
-    for (const giaTri of cacCotIV) {
-      const cot = document.createElement('td');
-      cot.textContent = giaTri;
-      dong.appendChild(cot);
+    const coOom = cacLuotIV.some((l) => l.trang_thai === 'het_vram');
+    const trangThaiCuoi = cacLuotIV.filter((l) => l.trang_thai && l.trang_thai !== 'het_vram').map((l) => l.trang_thai).join(', ') || (coOom ? 'het_vram' : 'Chưa có');
+    const trangThaiHien = coOom ? trangThaiCuoi + ' (tự chia nhỏ batch khi hết VRAM)' : trangThaiCuoi;
+    const frameLuu = (Number.isFinite(nhom.so_frame_doc) ? nhom.so_frame_doc : 0) + ' đọc / ' + (Number.isFinite(nhom.so_frame_dung_lai) ? nhom.so_frame_dung_lai : 0) + ' tái dùng';
+    for (let i = 0; i < cacDoan.length; i++) {
+      const d = cacDoan[i];
+      chiSoDoan += 1;
+      const idxTL = timeline.findIndex((seg) => Math.abs(Number(seg.bat_dau) - Number(d.bat_dau)) < 0.05 && Math.abs(Number(seg.ket_thuc) - Number(d.ket_thuc)) < 0.05);
+      const segTL = idxTL >= 0 ? timeline[idxTL] : null;
+      let nhanLoai = 'Không rõ';
+      if (segTL) {
+        if (segTL.loai === 'speech') nhanLoai = 'Có lời (speech)';
+        else if (segTL.khoang_lang_giua_loi) {
+          const qd = quyetDinh.find((q) => q.segment_idx === idxTL);
+          nhanLoai = qd ? (qd.keep ? 'Khoảng lặng (giữ SRT)' : 'Khoảng lặng (bỏ SRT: ' + (qd.reason || 'trùng/ngắn') + ')') : 'Khoảng lặng giữa lời';
+        } else {
+          nhanLoai = 'Không lời (giữ SRT)';
+        }
+      }
+      const thoiLuongDoan = (Number.isFinite(Number(d.bat_dau)) && Number.isFinite(Number(d.ket_thuc)))
+        ? (Number(d.ket_thuc) - Number(d.bat_dau)).toFixed(2) + 's'
+        : '';
+      const nhanDoan = '#' + chiSoDoan + ' · ' + dinhDangSo(Number(d.bat_dau)) + '–' + dinhDangSo(Number(d.ket_thuc), 's') + (thoiLuongDoan ? ' (' + thoiLuongDoan + ')' : '') + ' · ' + nhanLoai;
+      const khopQuanSat = quanSatIV.find((x) => Math.abs(Number(x.bat_dau) - Number(d.bat_dau)) < 0.05 && Math.abs(Number(x.ket_thuc) - Number(d.ket_thuc)) < 0.05);
+      const moTaDoan = (Array.isArray(nhom.mo_ta_en) && nhom.mo_ta_en[i])
+        || (khopQuanSat && khopQuanSat.en)
+        || (typeof hinhAnhEn[chiSoDoan - 1] === 'string' ? hinhAnhEn[chiSoDoan - 1] : '')
+        || 'Chưa có mô tả';
+      const tokenDoan = Number.isFinite(Number(tokenTheoDoan[i])) ? tokenTheoDoan[i] + ' token' : 'Chưa rõ';
+      const dong = document.createElement('tr');
+      const cacCotIV = [
+        { text: nhanDoan, cls: 'iv-meta' },
+        { text: 'Lô ' + (viTriNhom + 1) + ' (' + cacDoan.length + ' đoạn · 8 frame/đoạn) | ' + frameLuu, cls: 'iv-meta' },
+        { text: 'Đọc ' + dinhDangSo(nhom.giay_doc_khung_hinh, 's') + ' · Chuyển ' + giayChuyen.toFixed(3) + 's · GPU ' + giaySuyLuan.toFixed(2) + 's (lô ' + dinhDangSo(nhom.giay, 's') + ')', cls: 'iv-meta' },
+        { text: tokenDoan + ' · ' + trangThaiHien, cls: 'iv-meta' },
+        { text: moTaDoan, cls: 'iv-desc' },
+      ];
+      for (const mucCot of cacCotIV) {
+        const cot = document.createElement('td');
+        cot.textContent = mucCot.text;
+        if (mucCot.cls) cot.className = mucCot.cls;
+        dong.appendChild(cot);
+      }
+      phanTu('internvideo-calls').appendChild(dong);
     }
-    phanTu('internvideo-calls').appendChild(dong);
   }
   phanTu('performance-warnings').textContent = (taiNguyen.canh_bao || []).join(' '); // Báo trường hợp không đọc được bộ nhớ hoặc timing.
 } // Kết thúc hiển thị hiệu năng.

@@ -57,8 +57,10 @@ dd { margin: 0; font-weight: 600; }
 .table-scroll { max-width: 100%; overflow-x: auto; margin-top: 16px; }
 table { width: 100%; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; }
 caption { text-align: left; font-weight: 600; padding-bottom: 8px; }
-th, td { padding: 8px; text-align: left; border-bottom: 1px solid #e4ecee; }
+th, td { padding: 8px; text-align: left; border-bottom: 1px solid #e4ecee; vertical-align: top; }
 th { background: #f5f8f9; white-space: nowrap; }
+.iv-meta { min-width: 145px; white-space: normal; }
+.iv-desc { min-width: 260px; white-space: normal; overflow-wrap: anywhere; line-height: 1.5; }
 summary { cursor: pointer; font-weight: 600; }
 ol { padding-left: 22px; max-height: 280px; overflow: auto; font-size: .875rem; }
 li { padding: 6px 0; }

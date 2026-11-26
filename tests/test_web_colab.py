@@ -55,15 +55,20 @@ class WebTest(unittest.TestCase):
                 self.assertEqual(client.post(f"/api/video/{job}/tao-lai-hashtag").status_code, 501)
                 html = client.get("/").text
                 js = client.get("/static/app.js").text
+                css = client.get("/static/style.css").text
                 self.assertIn("btn-regen-tags", html)
                 self.assertIn("Video tải lên: tối đa 60 giây · 150 MB", html)
                 self.assertIn("wait-breakdown", html)
                 self.assertIn("internvideo-calls", html)
+                self.assertIn("Chi tiết công việc mô tả cảnh (InternVideo2)", html)
                 self.assertNotIn("btn-copy", html)
                 self.assertNotIn("Sao chép bài đăng", html)
                 self.assertIn("tao-lai-hashtag", js)
                 self.assertIn("Khoảng lệch ", js)
                 self.assertIn("internvideo-calls", js)
+                self.assertIn("internvideo_num_beams", js)
+                self.assertIn("Khoảng lặng (giữ SRT)", js)
+                self.assertIn(".iv-desc", css)
                 self.assertNotIn("btn-copy", js)
                 self.assertNotIn("Sao chép bài đăng", js)
 
